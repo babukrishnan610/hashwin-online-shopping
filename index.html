@@ -55,136 +55,6 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #d5dfd8;border-ra
 }
 
 
-
-/* Compact one-inch product rows: half image, half product details */
-@media(max-width:600px){
-  .grid{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-  .item{
-    display:grid;
-    grid-template-columns:50% minmax(0,50%);
-    grid-template-rows:auto;
-    gap:2px 7px;
-    align-items:center;
-    min-height:96px;
-    height:96px;
-    padding:4px 6px;
-    border-radius:9px;
-    overflow:hidden;
-  }
-  .pic{
-    grid-column:1;
-    grid-row:1 / 5;
-    width:100%;
-    height:86px;
-    min-width:0;
-    border-radius:6px;
-    font-size:24px;
-  }
-  .name{
-    grid-column:2;
-    grid-row:1;
-    font-size:12px;
-    line-height:1.12;
-    margin:0;
-    font-weight:800;
-    display:-webkit-box;
-    -webkit-line-clamp:1;
-    -webkit-box-orient:vertical;
-    overflow:hidden;
-  }
-  .item>.muted{
-    grid-column:2;
-    grid-row:2;
-    font-size:10px;
-    line-height:1.05;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-  }
-  .price{
-    grid-column:2;
-    grid-row:3;
-    display:flex;
-    flex-direction:row;
-    flex-wrap:wrap;
-    align-items:center;
-    gap:2px 5px;
-    margin:0;
-    line-height:1.05;
-  }
-  .mrp-line,.offer-line{font-size:9px;padding:1px 3px}
-  .sell-line{font-size:12px;white-space:nowrap}
-  .product-qty{
-    grid-column:2;
-    grid-row:4;
-    gap:8px;
-    margin:0;
-    align-items:center;
-  }
-  .product-qty button{
-    min-width:25px;
-    min-height:25px;
-    height:25px;
-    padding:0 5px;
-    border-radius:6px;
-    font-size:17px;
-    line-height:1;
-  }
-  .product-qty strong{font-size:12px;min-width:13px}
-  .product-qty .muted{font-size:9px}
-}
-
-.mobile-bottom{display:none}
-
-/* Final responsive product layout for phones and tablets */
-@media(max-width:900px){
-  .grid{display:flex;flex-direction:column;gap:6px}
-  .item{
-    display:grid !important;
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
-    grid-template-rows:20px 14px 32px 26px !important;
-    column-gap:8px !important;
-    row-gap:1px !important;
-    height:96px !important;
-    min-height:96px !important;
-    padding:4px 6px !important;
-    align-items:center !important;
-    overflow:hidden;
-  }
-  .item .pic{
-    grid-column:1 !important;
-    grid-row:1 / 5 !important;
-    width:100% !important;
-    height:88px !important;
-    min-height:0 !important;
-    min-width:0 !important;
-    align-self:center !important;
-    overflow:hidden !important;
-    margin:0 !important;
-  }
-  .item .name{grid-column:2 !important;grid-row:1 !important;font-size:12px;line-height:1.1;margin:0}
-  .item>.muted{grid-column:2 !important;grid-row:2 !important;font-size:10px;line-height:1.05}
-  .item .price{grid-column:2 !important;grid-row:3 !important;display:flex;flex-direction:row;flex-wrap:wrap;gap:2px 5px;margin:0;line-height:1.05}
-  .item .mrp-line,.item .offer-line{font-size:9px;padding:1px 3px}
-  .item .sell-line{font-size:12px}
-  .item .product-qty{grid-column:2 !important;grid-row:4 !important;gap:8px;margin:0}
-  .item .product-qty button{min-width:25px;min-height:25px;height:25px;padding:0 5px;font-size:17px}
-  .item .product-qty strong{font-size:12px}
-  .mobile-bottom{display:flex !important}
-}
-@media(min-width:901px){
-  .item{grid-template-columns:1fr 1fr !important;min-height:100px}
-  .item .pic{width:100%;height:88px;grid-row:1 / 5}
-  .item .name,.item>.muted,.item .price,.item .product-qty{grid-column:2}
-}
-
-
-@media(max-width:900px){
-  .item .pic img{display:block;width:100% !important;height:100% !important;object-fit:contain !important}
-  .item .name,.item>.muted,.item .price,.item .product-qty{min-width:0;overflow:hidden}
-  .item .price{max-height:32px}
-  .item .product-qty{white-space:nowrap}
-}
 </style></head><body>
 <header><div class="head"><div class="brand-wrap"><img src="./sami-brand.svg" class="sami-brand" alt="சாமி படம்"><div><div class="brand">Hashwin Super Market</div><div class="sub">Online Shopping · Manali Newtown, Chennai</div></div><div class="right-brand"><img src="./ikh-brand.svg" class="ikh-brand" alt="IKH logo"></div></div><div class="head-actions"><a href="./admin.html">Admin</a><button id="installApp" class="cartbtn" style="display:none" onclick="installIKH()">IKH App ⬇</button><button class="cartbtn" onclick="toggleCart()">Cart 🛍️ <span id="count">0</span></button></div><div class="header-total"><small>மொத்த தொகை</small><strong id="headerTotal">₹0.00</strong></div></div></header>
 <main><section class="hero"><h2>வணக்கம்! வீட்டிலிருந்தே ஆர்டர் செய்யுங்கள்</h2><div>பொருட்களைத் தேர்வு செய்து Cart-ல் சேர்க்கலாம்.</div></section>
@@ -196,7 +66,6 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #d5dfd8;border-ra
 <select id="payment" class="wide"><option>Cash on Delivery</option><option>UPI</option></select></div>
 <p class="note" id="upiNote">UPI கட்டண விவரம் ஏற்றப்படுகிறது…</p>
 <button class="primary" id="placeOrderBtn" onclick="order()">ஆர்டர் உறுதிசெய்யவும்</button><p id="result" class="note" role="status" aria-live="polite"></p></section></main>
-<div class="mobile-bottom" aria-label="கார்ட் மொத்தம்"><div><div class="muted">கார்ட் மொத்தம்</div><div class="mb-total" id="mobileTotal">₹0.00</div></div><button type="button" onclick="toggleCart()">Cart பார்க்கவும் · <span id="mobileCount">0</span></button></div>
 <footer>Hashwin Super Market · Manali Newtown, Phase 2, 5th Block<br><br><a href="./admin.html" style="display:inline-block;background:#176b45;color:#fff;text-decoration:none;padding:11px 16px;border-radius:10px;font-weight:700">கடை நிர்வாகி · Admin Login</a></footer>
 <script>
 const SUPABASE_URL="https://jpgnxlaqhrboxulsttse.supabase.co";
@@ -205,7 +74,7 @@ let items=[];
 let cart={};const rupee=n=>"₹"+n.toFixed(2);
 function render(){let q=document.getElementById("search").value.toLowerCase();const list=items.map((p,i)=>({p,i})).filter(x=>(x.p[0]+" "+x.p[1]).toLowerCase().includes(q));document.getElementById("products").innerHTML=list.length?list.map(({p,i})=>{const qty=cart[i]||0;return `<article class="item"><div class="pic">${p[6]?`<img src="${p[6]}" alt="${p[0]}" style="width:100%;height:100%;object-fit:contain;border-radius:10px">`:"🛒"}</div><div class="name">${p[0]}</div><div class="muted">${p[1]} · ${p[3]}</div><div class="price">${p[7]>p[2]?`<span class="mrp-line">MRP PRICE: <s>${rupee(p[7])}</s></span><span class="sell-line">SELL PRICE: ${rupee(p[2])}</span><span class="offer-line">${Math.round((p[7]-p[2])*100/p[7])}% OFF</span>`:`<span class="mrp-line">MRP PRICE: ${rupee(p[7]||p[2])}</span><span class="sell-line">SELL PRICE: ${rupee(p[2])}</span>`}</div><div class="product-qty">${p[5]?`<button aria-label="குறைக்க" onclick="change(${i},-1)" ${qty===0?"disabled":""}>−</button><strong>${qty}</strong><button aria-label="அதிகரிக்க" onclick="add(${i})">+</button><span class="muted">Cart</span>`:`<button disabled>Stock இல்லை</button>`}</div></article>`}).join(""):"<div class=\"panel show\">பொருட்கள் இல்லை. கடையில் பொருட்களைச் சேர்த்த பிறகு இங்கே தோன்றும்.</div>"}
 function add(i){cart[i]=(cart[i]||0)+1;update()}function change(i,d){cart[i]=(cart[i]||0)+d;if(cart[i]<=0)delete cart[i];update()}
-function update(){render();let n=Object.values(cart).reduce((a,b)=>a+b,0);document.getElementById("count").textContent=n;let total=0;document.getElementById("rows").innerHTML=Object.entries(cart).map(([i,q])=>{let p=items[i];total+=p[2]*q;return `<div class="row"><div><b>${p[0]}</b><div class="muted">${rupee(p[2])} × ${q}</div></div><div class="qty"><button onclick="change(${i},-1)">−</button> ${q} <button onclick="change(${i},1)">+</button></div></div>`}).join("")||"Cart காலியாக உள்ளது";document.getElementById("total").textContent="மொத்தம்: "+rupee(total);document.getElementById("headerTotal").textContent=rupee(total);const mobileTotal=document.getElementById("mobileTotal");if(mobileTotal)mobileTotal.textContent=rupee(total);const mobileCount=document.getElementById("mobileCount");if(mobileCount)mobileCount.textContent=n}
+function update(){render();let n=Object.values(cart).reduce((a,b)=>a+b,0);document.getElementById("count").textContent=n;let total=0;document.getElementById("rows").innerHTML=Object.entries(cart).map(([i,q])=>{let p=items[i];total+=p[2]*q;return `<div class="row"><div><b>${p[0]}</b><div class="muted">${rupee(p[2])} × ${q}</div></div><div class="qty"><button onclick="change(${i},-1)">−</button> ${q} <button onclick="change(${i},1)">+</button></div></div>`}).join("")||"Cart காலியாக உள்ளது";document.getElementById("total").textContent="மொத்தம்: "+rupee(total);document.getElementById("headerTotal").textContent=rupee(total);const mobileTotal=document.getElementById("mobileTotal");if(mobileTotal)mobileTotal.textContent=rupee(total)}
 function clearCart(){if(!Object.keys(cart).length){alert("Cart ஏற்கனவே காலியாக உள்ளது.");return}if(!confirm("Cart-ல் உள்ள எல்லா பொருட்களையும் நீக்கவா?"))return;cart={};update();document.getElementById("checkout").classList.remove("show");}
 function toggleCart(){document.getElementById("cart").classList.toggle("show");update()}
 function checkout(){if(!Object.keys(cart).length){alert("முதலில் பொருட்களை Cart-ல் சேர்க்கவும்");return}document.getElementById("checkout").classList.add("show");document.getElementById("checkout").scrollIntoView({behavior:"smooth"})}
