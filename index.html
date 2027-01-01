@@ -31,9 +31,9 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #d5dfd8;border-ra
 <script>
 const SUPABASE_URL="https://jpgnxlaqhrboxulsttse.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_RuMkgP35iez6JBQu_LMErQ_3QUclGpE";
-const items=[["அரிசி 1 கிலோ","Rice 1 kg",65,"🍚"],["சர்க்கரை 1 கிலோ","Sugar 1 kg",48,"🧂"],["சமையல் எண்ணெய் 1 லிட்டர்","Cooking oil 1 L",170,"🫗"],["துவரம் பருப்பு 1 கிலோ","Toor dal 1 kg",145,"🫘"],["கோதுமை மாவு 1 கிலோ","Wheat flour 1 kg",55,"🌾"],["டீ தூள் 250 கிராம்","Tea 250 g",110,"🍵"],["குளியல் சோப்பு","Bath soap",35,"🧼"],["பிஸ்கட் பாக்கெட்","Biscuits",20,"🍪"]];
+let items=[];
 let cart={};const rupee=n=>"₹"+n.toFixed(2);
-function render(){let q=document.getElementById("search").value.toLowerCase();document.getElementById("products").innerHTML=items.map((p,i)=>({p,i})).filter(x=>(x.p[0]+x.p[1]).toLowerCase().includes(q)).map(({p,i})=>`<article class="item"><div class="pic">${p[3]}</div><div class="name">${p[0]}</div><div class="muted">${p[1]}</div><div class="price">${rupee(p[2])}</div><button class="add" onclick="add(${i})">+ Cart-ல் சேர்க்க</button></article>`).join("")}
+function render(){let q=document.getElementById("search").value.toLowerCase();const list=items.map((p,i)=>({p,i})).filter(x=>(x.p[0]+" "+x.p[1]).toLowerCase().includes(q));document.getElementById("products").innerHTML=list.length?list.map(({p,i})=>`<article class="item"><div class="pic">🛒</div><div class="name">${p[0]}</div><div class="muted">${p[1]} · ${p[3]}</div><div class="price">${rupee(p[2])}</div>${p[5]?`<button class="add" onclick="add(${i})">+ Cart-ல் சேர்க்க</button>`:`<button class="add" disabled style="opacity:.5">Stock இல்லை</button>`}</article>`).join(""):"<div class=\"panel show\">பொருட்கள் இல்லை. கடையில் பொருட்களைச் சேர்த்த பிறகு இங்கே தோன்றும்.</div>"}
 function add(i){cart[i]=(cart[i]||0)+1;update()}function change(i,d){cart[i]=(cart[i]||0)+d;if(cart[i]<=0)delete cart[i];update()}
 function update(){let n=Object.values(cart).reduce((a,b)=>a+b,0);document.getElementById("count").textContent=n;let total=0;document.getElementById("rows").innerHTML=Object.entries(cart).map(([i,q])=>{let p=items[i];total+=p[2]*q;return `<div class="row"><div><b>${p[0]}</b><div class="muted">${rupee(p[2])} × ${q}</div></div><div class="qty"><button onclick="change(${i},-1)">−</button> ${q} <button onclick="change(${i},1)">+</button></div></div>`}).join("")||"Cart காலியாக உள்ளது";document.getElementById("total").textContent="மொத்தம்: "+rupee(total)}
 function toggleCart(){document.getElementById("cart").classList.toggle("show");update()}
@@ -55,5 +55,6 @@ async function order(){
  }catch(error){result.textContent="ஆர்டர் பதிவு செய்ய முடியவில்லை: "+error.message+" · கடையுடன் தொடர்பு கொண்டு உறுதிப்படுத்தவும்."}
  finally{button.disabled=false;button.textContent="ஆர்டர் உறுதிசெய்யவும்"}
 }
-render();update();
+async function loadProducts(){const section=document.getElementById("products");section.innerHTML="<div class=\"panel show\">பொருட்கள் ஏற்றப்படுகின்றன…</div>";try{const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/get_online_products",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY},body:"{}"});const data=await response.json();if(!response.ok)throw new Error(data?.message||"Catalog API error "+response.status);items=(Array.isArray(data)?data:[]).map(p=>[p.name_ta||p.name_en,p.name_en||"",Number(p.selling_price)||0,"/"+(p.unit||"pcs"),p.id,!!p.is_available]);render()}catch(e){section.innerHTML="<div class=\"panel show\">பொருட்களை ஏற்ற முடியவில்லை. கடை நிர்வாகியைத் தொடர்பு கொள்ளுங்கள்.</div>";console.error(e)}}
+loadProducts();update();
 </script></body></html>
