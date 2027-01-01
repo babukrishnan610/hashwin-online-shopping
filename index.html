@@ -18,42 +18,47 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #d5dfd8;border-ra
 .note{font-size:12px;color:#65736b;line-height:1.5}footer{text-align:center;padding:24px;color:#66756d;font-size:12px}
 @media(min-width:650px){.grid{display:flex;flex-direction:column}.item{grid-template-columns:100px minmax(0,1fr)}.pic{width:100px;height:100px}}@media(max-width:420px){.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}}
 @media(max-width:520px){header{padding:28px 7px;min-height:170px}.head{grid-template-columns:66px minmax(0,1fr) 78px;gap:5px 4px}.sami-brand{width:60px;height:78px}.right-brand{gap:1px}.ikh-brand{width:76px;height:54px}.brand{font-size:clamp(27px,6.8vw,34px)}.sub{font-size:10px;padding:4px 6px;border-radius:7px;margin-top:4px}.head-actions{gap:5px}.head-actions a{font-size:11px;padding:6px 3px}.head-actions .cartbtn{font-size:14px;padding:8px 3px}.header-total{min-width:0;padding:6px 3px;gap:5px}.header-total strong{font-size:13px}.header-total small{font-size:9px}}\n
-/* Mobile app-style layout */
+/* Full-screen, large-type mobile storefront */
 @media(max-width:600px){
- body{background:#f3f6f4;padding-bottom:76px}
- header{position:sticky;top:0;z-index:20;padding:10px 10px;min-height:0;background:#176b45;box-shadow:0 2px 10px #0002}
- .head{grid-template-columns:48px minmax(0,1fr) 76px;gap:4px 7px}
- .sami-brand{width:46px;height:56px}
- .ikh-brand{width:58px;height:44px}
- .brand{font-size:clamp(19px,5.4vw,25px);line-height:1.12}
- .sub{font-size:9px;padding:3px 5px;margin-top:3px}
- .head-actions{grid-column:1/3;grid-row:2;display:flex;flex-direction:row;align-items:center;height:auto;gap:6px}
- .head-actions a{font-size:11px;padding:7px 10px}
- .head-actions .cartbtn{font-size:12px;padding:7px 10px}
- .header-total{grid-column:3;grid-row:1/3;max-width:none;min-height:64px;padding:5px 3px}
- .header-total strong{font-size:13px}
- main{padding:10px;max-width:100%}
- .hero{padding:13px;border-radius:13px;font-size:13px}
- .hero h2{font-size:18px}
- #search{position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0000000d}
- .grid{gap:9px;margin-top:10px}
- .item{grid-template-columns:92px minmax(0,1fr);gap:8px;padding:10px;border-radius:13px;align-items:center}
- .pic{width:92px;height:104px;grid-row:1/6}
- .name{font-size:14px;line-height:1.3}
- .muted{font-size:11px}
- .sell-line{font-size:16px}
- .mrp-line,.offer-line{font-size:11px}
- .product-qty{gap:8px;margin-top:5px}
- .product-qty button{min-width:34px;min-height:34px}
- .panel{padding:12px}
+ body{background:#f3f6f4;padding-bottom:82px;min-height:100vh}
+ header{position:sticky;top:0;z-index:20;padding:12px 10px;min-height:0;background:#176b45;box-shadow:0 2px 10px #0002}
+ .head{grid-template-columns:54px minmax(0,1fr) 62px;gap:6px;width:100%}
+ .sami-brand{width:52px;height:64px}
+ .ikh-brand{width:52px;height:48px}
+ .brand{font-size:clamp(20px,6vw,27px);line-height:1.12}
+ .sub{font-size:10px;padding:4px 6px;margin-top:4px}
+ .head-actions{grid-column:1/3;grid-row:2;display:flex;flex-direction:row;align-items:center;gap:8px;height:auto}
+ .head-actions a,.head-actions .cartbtn{font-size:14px;padding:9px 13px}
+ .header-total{grid-column:3;grid-row:1/3;max-width:none;min-height:72px;padding:6px 2px}
+ .header-total strong{font-size:14px}
+ main{padding:12px 10px;max-width:100%;width:100%}
+ .hero{padding:15px;border-radius:14px;font-size:15px}
+ .hero h2{font-size:19px}
+ #search{position:sticky;top:0;z-index:5;font-size:16px;padding:15px;margin:8px 0}
+ .grid{display:flex;flex-direction:column;gap:12px;margin-top:12px;width:100%}
+ .item{grid-template-columns:132px minmax(0,1fr);gap:12px;padding:12px;border-radius:15px;align-items:center;width:100%;min-height:148px}
+ .pic{width:132px;height:132px;grid-row:1/6;border-radius:12px;font-size:44px;object-fit:contain}
+ .name{font-size:17px;line-height:1.3;margin:3px 0}
+ .muted{font-size:14px;line-height:1.35}
+ .price{gap:5px;margin:7px 0}
+ .mrp-line,.offer-line{font-size:13px}
+ .sell-line{font-size:19px}
+ .offer-line{padding:5px 9px}
+ .product-qty{gap:12px;margin-top:9px}
+ .product-qty button{min-width:42px;min-height:42px;font-size:21px}
+ .product-qty strong{font-size:18px}
+ .add,.primary{font-size:16px;padding:13px}
+ .panel{padding:14px}
  .formgrid{grid-template-columns:1fr}
  .wide{grid-column:auto}
- footer{padding:18px 10px}
- .mobile-bottom{position:fixed;z-index:30;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dce6df;box-shadow:0 -3px 14px #00000012;padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:10px}
- .mobile-bottom .mb-total{font-weight:900;color:#d62828;font-size:15px}
- .mobile-bottom button{background:#176b45;color:#fff;padding:11px 18px;min-width:125px}
+ input,textarea,select{font-size:16px;padding:14px}
+ footer{padding:20px 10px}
+ .mobile-bottom{position:fixed;z-index:30;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dce6df;box-shadow:0 -3px 14px #00000012;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px}
+ .mobile-bottom .mb-total{font-weight:900;color:#d62828;font-size:18px}
+ .mobile-bottom button{background:#176b45;color:#fff;padding:13px 18px;min-width:140px;font-size:16px}
 }
 @media(min-width:601px){.mobile-bottom{display:none}}
+
 </style></head><body>
 <header><div class="head"><div class="brand-wrap"><img src="./sami-brand.svg" class="sami-brand" alt="சாமி படம்"><div><div class="brand">Hashwin Super Market</div><div class="sub">Online Shopping · Manali Newtown, Chennai</div></div><div class="right-brand"><img src="./ikh-brand.svg" class="ikh-brand" alt="IKH logo"></div></div><div class="head-actions"><a href="./admin.html">Admin</a><button id="installApp" class="cartbtn" style="display:none" onclick="installIKH()">IKH App ⬇</button><button class="cartbtn" onclick="toggleCart()">Cart 🛍️ <span id="count">0</span></button></div><div class="header-total"><small>மொத்த தொகை</small><strong id="headerTotal">₹0.00</strong></div></div></header>
 <main><section class="hero"><h2>வணக்கம்! வீட்டிலிருந்தே ஆர்டர் செய்யுங்கள்</h2><div>பொருட்களைத் தேர்வு செய்து Cart-ல் சேர்க்கலாம்.</div></section>
