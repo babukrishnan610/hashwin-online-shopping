@@ -24,12 +24,13 @@ Deno.serve(async (req) => {
     if (!record?.id) return new Response("Missing order record", { status: 400, headers: cors });
 
     const { count, error: countError } = await supabase
-      .from("online_orders").select("id", { count: "exact", head: true }).eq("status", "Pending");
+      .from("online_orders").select("id", { count: "exact", head: true }).ilike("status", "pending");
     if (countError) throw countError;
 
     const { data: subscriptions, error } = await supabase.from("push_subscriptions").select("subscription");
     if (error) throw error;
 
+    if (!url || !serviceKey || !publicKey || !privateKey) throw new Error("Missing Supabase or VAPID environment secrets");
     webpush.setVapidDetails("mailto:babukrishnan73@gmail.com", publicKey, privateKey);
     const message = JSON.stringify({
       title: "IKH Market · புதிய ஆர்டர்",
