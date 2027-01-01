@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hashwin Super Market · Admin Orders</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f4;color:#17231d;font-family:system-ui,sans-serif}header{background:#176b45;color:white;padding:18px}header div,main{max-width:960px;margin:auto}h1{font-size:21px;margin:0}main{padding:16px}.card{background:#fff;border:1px solid #dfe8e1;border-radius:15px;padding:16px;margin:14px 0}input,button,select{font:inherit;border-radius:10px;padding:12px}input{width:100%;border:1px solid #cdd9d0;margin:7px 0}button{border:0;background:#176b45;color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.6}.secondary{background:#e7f1ea;color:#176b45}.order{border:1px solid #e0e8e2;border-radius:12px;padding:14px;margin:12px 0}.line{display:flex;justify-content:space-between;gap:10px;padding:5px 0}.muted{color:#68766e;font-size:13px}.status{width:100%;margin:10px 0;border:1px solid #cdd9d0;background:#fff}.error{color:#a12626}.success{color:#176b45}.hidden{display:none}.top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.tag{background:#e7f1ea;color:#176b45;padding:5px 9px;border-radius:20px;font-size:12px}
+</style></head><body>
+<header><div><h1>🛒 Hashwin Super Market · Admin</h1><div class="muted" style="color:#e0f0e6">Online Orders Dashboard</div></div></header>
+<main>
+<section class="card" id="loginCard"><h2>Admin Login</h2><p class="muted">கடை நிர்வாகி கணக்கில் உள்நுழையவும்.</p>
+<input id="email" type="email" autocomplete="username" placeholder="Admin email">
+<input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<button id="loginBtn" onclick="login()">உள்நுழைய</button><p id="loginMsg" class="muted" role="status"></p>
+</section>
+<section id="dashboard" class="hidden">
+<div class="card top"><div><h2 style="margin:0">ஆர்டர்கள் / Orders</h2><div id="summary" class="muted">Loading…</div></div><div><button class="secondary" onclick="loadOrders()">புதுப்பிக்க</button> <button onclick="logout()">வெளியேறு</button></div></div>
+<div id="orders"></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const URL="https://jpgnxlaqhrboxulsttse.supabase.co";
+const KEY="sb_publishable_RuMkgP35iez6JBQu_LMErQ_3QUclGpE";
+const sb=window.supabase.createClient(URL,KEY);
+const statuses=["Pending","Confirmed","Preparing","Out for delivery","Delivered","Cancelled"];
+const money=n=>"₹"+Number(n||0).toFixed(2);
+function msg(t,cls="muted"){const e=document.getElementById("loginMsg");e.className=cls;e.textContent=t}
+async function login(){const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;const b=document.getElementById("loginBtn");b.disabled=true;msg("உள்நுழைகிறது…");try{const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;await showDashboard()}catch(e){msg("உள்நுழைய முடியவில்லை: "+e.message,"error")}finally{b.disabled=false}}
+async function showDashboard(){document.getElementById("loginCard").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");await loadOrders()}
+async function logout(){await sb.auth.signOut();document.getElementById("dashboard").classList.add("hidden");document.getElementById("loginCard").classList.remove("hidden");document.getElementById("password").value=""}
+async function loadOrders(){const box=document.getElementById("orders"),sum=document.getElementById("summary");box.innerHTML='<div class="card">ஆர்டர்கள் ஏற்றப்படுகின்றன…</div>';try{const {data,error}=await sb.rpc("admin_list_online_orders");if(error)throw error;const orders=Array.isArray(data)?data:[];sum.textContent=orders.length+" ஆர்டர்கள்";box.innerHTML=orders.length?orders.map(o=>`<article class="order"><div class="top"><b>Order · ${o.id}</b><span class="tag">${o.status}</span></div><p><b>${esc(o.customer_name)}</b> · ${esc(o.phone)}</p><p class="muted">${esc(o.delivery_address)}</p><p class="muted">கட்டணம்: ${esc(o.payment_method)} · ${new Date(o.created_at).toLocaleString("en-IN")}</p><hr style="border:0;border-top:1px solid #edf0ed">${(o.items||[]).map(i=>`<div class="line"><span>${esc(i.product_name)} × ${i.quantity}</span><b>${money(i.line_total)}</b></div>`).join("")}<div class="line"><b>மொத்தம்</b><b>${money(o.total_amount)}</b></div><select class="status" id="s-${o.id}">${statuses.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select><button onclick="saveStatus('${o.id}')">நிலையைப் புதுப்பிக்க</button></article>`).join(""):'<div class="card">இன்னும் ஆர்டர்கள் இல்லை.</div>'}catch(e){box.innerHTML='<div class="card error">ஆர்டர்களைப் பெற முடியவில்லை: '+esc(e.message)+'</div>'}}
+async function saveStatus(id){const status=document.getElementById("s-"+id).value;try{const {error}=await sb.rpc("admin_update_online_order_status",{p_order_id:id,p_status:status});if(error)throw error;await loadOrders()}catch(e){alert("நிலையை மாற்ற முடியவில்லை: "+e.message)}}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+(async()=>{const {data}=await sb.auth.getSession();if(data.session)await showDashboard()})();
+</script></body></html>
