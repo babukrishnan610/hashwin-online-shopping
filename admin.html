@@ -46,7 +46,7 @@ async function addProduct(){const name_ta=document.getElementById("pNameTa").val
 async function saveProduct(id){const selling_price=Number(document.getElementById("price-"+id).value),stock_qty=Number(document.getElementById("stock-"+id).value);if(selling_price<0||stock_qty<0){alert("விலை/Stock சரிபார்க்கவும்");return}const r=await adminClient.from("products").update({selling_price,stock_qty}).eq("id",id);if(r.error){alert("சேமிக்க முடியவில்லை: "+r.error.message);return}await loadProducts()}
 let alertReady=false;
 let previousOrderIds=new Set();
-const VAPID_PUBLIC_KEY="BI8YFWO7YBqFwiUzZsa_xrc6YXlfQmq5qbFB2ARDVL-Twd9rE6qgbsD-VphiGxlkqXG2qdS9W8T41TFL2bV86Ao";
+const VAPID_PUBLIC_KEY="BI_QOT8cXFqVLrbvk1w34f_PWBZzrzei7ZEnMBe0TTiIeThQXoqy4a8G9ybrka5V4opG5mk28bOkTnAvCemGpp0";
 function urlBase64ToUint8Array(value){const padding="=".repeat((4-value.length%4)%4);const raw=atob((value+padding).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...raw].map(ch=>ch.charCodeAt(0)))}
 async function enableOrderAlerts(){
  const status=document.getElementById("badgeStatus");
