@@ -26,9 +26,11 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #d5dfd8;border-ra
 <textarea id="address" class="wide" rows="3" placeholder="முழு முகவரி / Delivery address"></textarea>
 <select id="payment" class="wide"><option>Cash on Delivery</option><option>UPI</option></select></div>
 <p class="note">UPI தற்போது தேர்வு மட்டும். நேரடி UPI கட்டண இணைப்பு அடுத்த கட்டத்தில் அமைக்கப்படும்.</p>
-<button class="primary" onclick="order()">ஆர்டர் விவரத்தை உருவாக்கு</button><p id="result" class="note"></p></section></main>
+<button class="primary" id="placeOrderBtn" onclick="order()">ஆர்டர் உறுதிசெய்யவும்</button><p id="result" class="note" role="status" aria-live="polite"></p></section></main>
 <footer>Hashwin Super Market · Manali Newtown, Phase 2, 5th Block</footer>
 <script>
+const SUPABASE_URL="https://jpgnxlaqhrboxulsttse.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_RuMkgP35iez6JBQu_LMErQ_3QUclGpE";
 const items=[["அரிசி 1 கிலோ","Rice 1 kg",65,"🍚"],["சர்க்கரை 1 கிலோ","Sugar 1 kg",48,"🧂"],["சமையல் எண்ணெய் 1 லிட்டர்","Cooking oil 1 L",170,"🫗"],["துவரம் பருப்பு 1 கிலோ","Toor dal 1 kg",145,"🫘"],["கோதுமை மாவு 1 கிலோ","Wheat flour 1 kg",55,"🌾"],["டீ தூள் 250 கிராம்","Tea 250 g",110,"🍵"],["குளியல் சோப்பு","Bath soap",35,"🧼"],["பிஸ்கட் பாக்கெட்","Biscuits",20,"🍪"]];
 let cart={};const rupee=n=>"₹"+n.toFixed(2);
 function render(){let q=document.getElementById("search").value.toLowerCase();document.getElementById("products").innerHTML=items.map((p,i)=>({p,i})).filter(x=>(x.p[0]+x.p[1]).toLowerCase().includes(q)).map(({p,i})=>`<article class="item"><div class="pic">${p[3]}</div><div class="name">${p[0]}</div><div class="muted">${p[1]}</div><div class="price">${rupee(p[2])}</div><button class="add" onclick="add(${i})">+ Cart-ல் சேர்க்க</button></article>`).join("")}
@@ -36,6 +38,22 @@ function add(i){cart[i]=(cart[i]||0)+1;update()}function change(i,d){cart[i]=(ca
 function update(){let n=Object.values(cart).reduce((a,b)=>a+b,0);document.getElementById("count").textContent=n;let total=0;document.getElementById("rows").innerHTML=Object.entries(cart).map(([i,q])=>{let p=items[i];total+=p[2]*q;return `<div class="row"><div><b>${p[0]}</b><div class="muted">${rupee(p[2])} × ${q}</div></div><div class="qty"><button onclick="change(${i},-1)">−</button> ${q} <button onclick="change(${i},1)">+</button></div></div>`}).join("")||"Cart காலியாக உள்ளது";document.getElementById("total").textContent="மொத்தம்: "+rupee(total)}
 function toggleCart(){document.getElementById("cart").classList.toggle("show");update()}
 function checkout(){if(!Object.keys(cart).length){alert("முதலில் பொருட்களை Cart-ல் சேர்க்கவும்");return}document.getElementById("checkout").classList.add("show");document.getElementById("checkout").scrollIntoView({behavior:"smooth"})}
-function order(){let name=document.getElementById("customer").value.trim(),phone=document.getElementById("phone").value.trim(),address=document.getElementById("address").value.trim();if(!name||!phone||!address||!Object.keys(cart).length){alert("பெயர், மொபைல், முகவரி நிரப்பி Cart-ல் பொருள் சேர்க்கவும்");return}let total=Object.entries(cart).reduce((s,[i,q])=>s+items[i][2]*q,0);document.getElementById("result").innerHTML=`ஆர்டர் விவரம் தயார்: ${name} · ${phone}<br>மொத்தம் ${rupee(total)} · ${document.getElementById("payment").value}<br>இது preview மட்டுமே. Supabase-ல் ஆர்டரைச் சேமிக்க database இணைப்பு இன்னும் செய்யப்பட வேண்டும்.`}
+async function order(){
+ const name=document.getElementById("customer").value.trim(),phone=document.getElementById("phone").value.trim(),address=document.getElementById("address").value.trim(),payment=document.getElementById("payment").value;
+ const result=document.getElementById("result"),button=document.getElementById("placeOrderBtn");
+ if(name.length<2||phone.length<8||address.length<5||!Object.keys(cart).length){result.textContent="பெயர், சரியான மொபைல் எண், முழு முகவரி மற்றும் பொருட்களைச் சரிபார்க்கவும்.";return}
+ const p_items=Object.entries(cart).map(([i,quantity])=>({name:items[Number(i)][0],unit_price:items[Number(i)][2],quantity}));
+ button.disabled=true;button.textContent="ஆர்டர் அனுப்பப்படுகிறது…";result.textContent="தயவுசெய்து காத்திருக்கவும்.";
+ try{
+  const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/place_online_order",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({p_customer_name:name,p_phone:phone,p_delivery_address:address,p_payment_method:payment,p_items})});
+  const body=await response.json().catch(()=>null);
+  if(!response.ok)throw new Error(body?.message||body?.details||body?.hint||("HTTP "+response.status));
+  const data=Array.isArray(body)?body[0]:body;
+  if(!data?.success||!data?.order_id)throw new Error("ஆர்டர் உறுதிப்படுத்தப்படவில்லை. Supabase பதிலைச் சரிபார்க்கவும்.");
+  result.textContent="ஆர்டர் வெற்றிகரமாகப் பதிவு செய்யப்பட்டது. Order ID: "+data.order_id+" · மொத்தம் "+rupee(Number(data.total_amount))+" · நிலை: "+data.status;
+  cart={};update();document.getElementById("customer").value="";document.getElementById("phone").value="";document.getElementById("address").value="";
+ }catch(error){result.textContent="ஆர்டர் பதிவு செய்ய முடியவில்லை: "+error.message+" · கடையுடன் தொடர்பு கொண்டு உறுதிப்படுத்தவும்."}
+ finally{button.disabled=false;button.textContent="ஆர்டர் உறுதிசெய்யவும்"}
+}
 render();update();
 </script></body></html>
