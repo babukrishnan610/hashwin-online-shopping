@@ -12,7 +12,7 @@
 <button id="loginBtn" onclick="login()">உள்நுழைய</button><p id="loginMsg" class="muted" role="status"></p>
 </section>
 <section id="dashboard" class="hidden">
-<div class="card top"><div><h2 style="margin:0">ஆர்டர்கள் / Orders</h2><div id="summary" class="muted">Loading…</div><div id="badgeStatus" class="muted">புதிய ஆர்டர் அறிவிப்புகள் தயாராகின்றன…</div></div><div><button class="secondary" onclick="enableOrderAlerts()">🔔 அறிவிப்பை இயக்கு</button> <button class="secondary" onclick="loadOrders()">புதுப்பிக்க</button> <button onclick="logout()">வெளியேறு</button></div></div>
+<div class="card top"><div><h2 style="margin:0">ஆர்டர்கள் / Orders</h2><div id="summary" class="muted">Loading…</div><div id="badgeStatus" class="muted">புதிய ஆர்டர் அறிவிப்புகள் தயாராகின்றன…</div></div><div><button class="secondary" onclick="enableOrderAlerts()">🔔 Push அறிவிப்பை இணை</button> <button class="secondary" onclick="loadOrders()">புதுப்பிக்க</button> <button onclick="logout()">வெளியேறு</button></div></div>
 <section class="card">
 <h2>பொருட்கள் / Products</h2>
 <p class="muted">இங்கே சேர்க்கும் பொருட்கள் வாடிக்கையாளர் App-ல் தோன்றும். விலை மற்றும் இருப்பையும் மாற்றலாம்.</p>
@@ -46,11 +46,26 @@ async function addProduct(){const name_ta=document.getElementById("pNameTa").val
 async function saveProduct(id){const selling_price=Number(document.getElementById("price-"+id).value),stock_qty=Number(document.getElementById("stock-"+id).value);if(selling_price<0||stock_qty<0){alert("விலை/Stock சரிபார்க்கவும்");return}const r=await adminClient.from("products").update({selling_price,stock_qty}).eq("id",id);if(r.error){alert("சேமிக்க முடியவில்லை: "+r.error.message);return}await loadProducts()}
 let alertReady=false;
 let previousOrderIds=new Set();
+const VAPID_PUBLIC_KEY="BKC3YZukgCcEaQwihzCDuvk1jFxMYl8PSkugRn3rLFNUqWMPcWMkK3l-MM9xPW2dpMEGxxtoeX3JTXQLvUKP_H4";
+function urlBase64ToUint8Array(value){const padding="=".repeat((4-value.length%4)%4);const raw=atob((value+padding).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...raw].map(ch=>ch.charCodeAt(0)))}
 async function enableOrderAlerts(){
- if(!("Notification" in window)){document.getElementById("badgeStatus").textContent="இந்த browser notification-ஐ ஆதரிக்கவில்லை.";return}
- const permission=await Notification.requestPermission();
- alertReady=permission==="granted";
- document.getElementById("badgeStatus").textContent=alertReady?"புதிய ஆர்டர் அறிவிப்பு அனுமதி வழங்கப்பட்டது.":"அறிவிப்பு அனுமதி வழங்கப்படவில்லை.";
+ const status=document.getElementById("badgeStatus");
+ try{
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)){status.textContent="இந்த browser Push அறிவிப்பை ஆதரிக்கவில்லை.";return}
+  if(!("Notification" in window)){status.textContent="Notification வசதி இல்லை.";return}
+  const permission=await Notification.requestPermission();
+  if(permission!=="granted"){status.textContent="Phone Settings / Chrome-ல் Notification அனுமதி வழங்கவும்.";return}
+  const sessionResult=await adminClient.auth.getSession();
+  const user=sessionResult.data.session?.user;
+  if(!user){status.textContent="முதலில் Admin Login செய்யவும்.";return}
+  const registration=await navigator.serviceWorker.register("./service-worker.js");
+  const subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)});
+  const saved=await adminClient.from("push_subscriptions").upsert({user_id:user.id,endpoint:subscription.endpoint,subscription:subscription.toJSON(),updated_at:new Date().toISOString()},{onConflict:"endpoint"});
+  if(saved.error)throw saved.error;
+  alertReady=true;
+  status.textContent="Push இணைக்கப்பட்டது. புதிய ஆர்டர் வந்தால் அறிவிப்பு வரும்.";
+  await loadOrders();
+ }catch(e){status.textContent="Push இணைக்க முடியவில்லை: "+e.message+" · Supabase அமைப்புகள் முடிந்துள்ளதா சரிபார்க்கவும்."}
 }
 async function updateOrderBadge(orders){
  const pending=orders.filter(o=>String(o.status).toLowerCase()==="pending");
