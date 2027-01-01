@@ -53,6 +53,13 @@ async function order(){
   const data=Array.isArray(body)?body[0]:body;
   if(!data?.success||!data?.order_id)throw new Error("ஆர்டர் உறுதிப்படுத்தப்படவில்லை. Supabase பதிலைச் சரிபார்க்கவும்.");
   result.textContent="ஆர்டர் வெற்றிகரமாகப் பதிவு செய்யப்பட்டது. Order ID: "+data.order_id+" · மொத்தம் "+rupee(Number(data.total_amount))+" · நிலை: "+data.status;
+  if(payment==="UPI"){
+   if(shopPayment.upi_enabled&&shopPayment.upi_id){
+    const params=new URLSearchParams({pa:shopPayment.upi_id,pn:shopPayment.payee_name,am:Number(data.total_amount).toFixed(2),cu:"INR",tn:"Hashwin order "+data.order_id});
+    const upiUrl="upi://pay?"+params.toString();
+    result.innerHTML+="<br><br><a href='"+upiUrl+"' style='display:inline-block;background:#176b45;color:white;padding:12px 16px;border-radius:10px;text-decoration:none;font-weight:700'>UPI மூலம் பணம் செலுத்துங்கள்</a><br><span class='note'>கட்டணம் செலுத்திய பிறகு கடையுடன் உறுதிப்படுத்தவும். பணம் தானாக உறுதிப்படுத்தப்படாது.</span>";
+   }else{result.textContent+=" · UPI தற்போது கடையால் இயக்கப்படவில்லை. கடையைத் தொடர்பு கொள்ளவும்."}
+  }
   cart={};update();document.getElementById("customer").value="";document.getElementById("phone").value="";document.getElementById("address").value="";
  }catch(error){result.textContent="ஆர்டர் பதிவு செய்ய முடியவில்லை: "+error.message+" · கடையுடன் தொடர்பு கொண்டு உறுதிப்படுத்தவும்."}
  finally{button.disabled=false;button.textContent="ஆர்டர் உறுதிசெய்யவும்"}
