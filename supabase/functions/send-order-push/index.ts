@@ -12,10 +12,14 @@ Deno.serve(async (req) => {
     return new Response("Unauthorized", { status: 401, headers: cors });
   }
 
-  const url = Deno.env.get("SUPABASE_URL")!;
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const publicKey = Deno.env.get("VAPID_PUBLIC_KEY")!;
-  const privateKey = Deno.env.get("VAPID_PRIVATE_KEY")!;
+  const url = Deno.env.get("SUPABASE_URL") ?? "";
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const publicKey = Deno.env.get("VAPID_PUBLIC_KEY") ?? "";
+  const privateKey = Deno.env.get("VAPID_PRIVATE_KEY") ?? "";
+  const subject = Deno.env.get("VAPID_SUBJECT") ?? "";
+  if (!url || !serviceKey || !publicKey || !privateKey || !subject) {
+    return new Response("Missing required Supabase/VAPID secrets", { status: 500, headers: cors });
+  }
   const supabase = createClient(url, serviceKey);
 
   try {
@@ -30,8 +34,7 @@ Deno.serve(async (req) => {
     const { data: subscriptions, error } = await supabase.from("push_subscriptions").select("subscription");
     if (error) throw error;
 
-    if (!url || !serviceKey || !publicKey || !privateKey) throw new Error("Missing Supabase or VAPID environment secrets");
-    webpush.setVapidDetails("mailto:babukrishnan73@gmail.com", publicKey, privateKey);
+    webpush.setVapidDetails(subject, publicKey, privateKey);
     const message = JSON.stringify({
       title: "IKH Market · புதிய ஆர்டர்",
       body: "புதிய ஆர்டர் வந்துள்ளது. Pending ஆர்டர்கள்: " + (count ?? 1),
