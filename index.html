@@ -55,6 +55,85 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #d5dfd8;border-ra
 }
 
 
+
+/* Compact one-inch product rows: half image, half product details */
+@media(max-width:600px){
+  .grid{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .item{
+    display:grid;
+    grid-template-columns:50% minmax(0,50%);
+    grid-template-rows:auto;
+    gap:2px 7px;
+    align-items:center;
+    min-height:96px;
+    height:96px;
+    padding:4px 6px;
+    border-radius:9px;
+    overflow:hidden;
+  }
+  .pic{
+    grid-column:1;
+    grid-row:1 / 5;
+    width:100%;
+    height:86px;
+    min-width:0;
+    border-radius:6px;
+    font-size:24px;
+  }
+  .name{
+    grid-column:2;
+    grid-row:1;
+    font-size:12px;
+    line-height:1.12;
+    margin:0;
+    font-weight:800;
+    display:-webkit-box;
+    -webkit-line-clamp:1;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .item>.muted{
+    grid-column:2;
+    grid-row:2;
+    font-size:10px;
+    line-height:1.05;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .price{
+    grid-column:2;
+    grid-row:3;
+    display:flex;
+    flex-direction:row;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:2px 5px;
+    margin:0;
+    line-height:1.05;
+  }
+  .mrp-line,.offer-line{font-size:9px;padding:1px 3px}
+  .sell-line{font-size:12px;white-space:nowrap}
+  .product-qty{
+    grid-column:2;
+    grid-row:4;
+    gap:8px;
+    margin:0;
+    align-items:center;
+  }
+  .product-qty button{
+    min-width:25px;
+    min-height:25px;
+    height:25px;
+    padding:0 5px;
+    border-radius:6px;
+    font-size:17px;
+    line-height:1;
+  }
+  .product-qty strong{font-size:12px;min-width:13px}
+  .product-qty .muted{font-size:9px}
+}
+
 </style></head><body>
 <header><div class="head"><div class="brand-wrap"><img src="./sami-brand.svg" class="sami-brand" alt="சாமி படம்"><div><div class="brand">Hashwin Super Market</div><div class="sub">Online Shopping · Manali Newtown, Chennai</div></div><div class="right-brand"><img src="./ikh-brand.svg" class="ikh-brand" alt="IKH logo"></div></div><div class="head-actions"><a href="./admin.html">Admin</a><button id="installApp" class="cartbtn" style="display:none" onclick="installIKH()">IKH App ⬇</button><button class="cartbtn" onclick="toggleCart()">Cart 🛍️ <span id="count">0</span></button></div><div class="header-total"><small>மொத்த தொகை</small><strong id="headerTotal">₹0.00</strong></div></div></header>
 <main><section class="hero"><h2>வணக்கம்! வீட்டிலிருந்தே ஆர்டர் செய்யுங்கள்</h2><div>பொருட்களைத் தேர்வு செய்து Cart-ல் சேர்க்கலாம்.</div></section>
