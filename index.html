@@ -142,7 +142,7 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #d5dfd8;border-ra
   .item{
     display:grid !important;
     grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
-    grid-template-rows:repeat(4,auto) !important;
+    grid-template-rows:20px 14px 32px 26px !important;
     column-gap:8px !important;
     row-gap:1px !important;
     height:96px !important;
@@ -155,8 +155,11 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #d5dfd8;border-ra
     grid-column:1 !important;
     grid-row:1 / 5 !important;
     width:100% !important;
-    height:86px !important;
+    height:88px !important;
+    min-height:0 !important;
     min-width:0 !important;
+    align-self:center !important;
+    overflow:hidden !important;
     margin:0 !important;
   }
   .item .name{grid-column:2 !important;grid-row:1 !important;font-size:12px;line-height:1.1;margin:0}
@@ -175,6 +178,13 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #d5dfd8;border-ra
   .item .name,.item>.muted,.item .price,.item .product-qty{grid-column:2}
 }
 
+
+@media(max-width:900px){
+  .item .pic img{display:block;width:100% !important;height:100% !important;object-fit:contain !important}
+  .item .name,.item>.muted,.item .price,.item .product-qty{min-width:0;overflow:hidden}
+  .item .price{max-height:32px}
+  .item .product-qty{white-space:nowrap}
+}
 </style></head><body>
 <header><div class="head"><div class="brand-wrap"><img src="./sami-brand.svg" class="sami-brand" alt="சாமி படம்"><div><div class="brand">Hashwin Super Market</div><div class="sub">Online Shopping · Manali Newtown, Chennai</div></div><div class="right-brand"><img src="./ikh-brand.svg" class="ikh-brand" alt="IKH logo"></div></div><div class="head-actions"><a href="./admin.html">Admin</a><button id="installApp" class="cartbtn" style="display:none" onclick="installIKH()">IKH App ⬇</button><button class="cartbtn" onclick="toggleCart()">Cart 🛍️ <span id="count">0</span></button></div><div class="header-total"><small>மொத்த தொகை</small><strong id="headerTotal">₹0.00</strong></div></div></header>
 <main><section class="hero"><h2>வணக்கம்! வீட்டிலிருந்தே ஆர்டர் செய்யுங்கள்</h2><div>பொருட்களைத் தேர்வு செய்து Cart-ல் சேர்க்கலாம்.</div></section>
