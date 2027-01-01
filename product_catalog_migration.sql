@@ -46,3 +46,49 @@ $$;
 revoke all on function public.get_online_products() from public;
 grant execute on function public.get_online_products() to anon, authenticated;
 grant select, insert, update on public.products to authenticated;
+
+-- Allow only authenticated staff marked as admin to manage the product catalog.
+alter table public.products enable row level security;
+
+drop policy if exists "Admins can view products" on public.products;
+create policy "Admins can view products"
+on public.products for select
+to authenticated
+using (
+  exists (
+    select 1 from public.staff_profiles sp
+    where sp.user_id = (select auth.uid())
+      and sp.role = 'admin'
+  )
+);
+
+drop policy if exists "Admins can add products" on public.products;
+create policy "Admins can add products"
+on public.products for insert
+to authenticated
+with check (
+  exists (
+    select 1 from public.staff_profiles sp
+    where sp.user_id = (select auth.uid())
+      and sp.role = 'admin'
+  )
+);
+
+drop policy if exists "Admins can update products" on public.products;
+create policy "Admins can update products"
+on public.products for update
+to authenticated
+using (
+  exists (
+    select 1 from public.staff_profiles sp
+    where sp.user_id = (select auth.uid())
+      and sp.role = 'admin'
+  )
+)
+with check (
+  exists (
+    select 1 from public.staff_profiles sp
+    where sp.user_id = (select auth.uid())
+      and sp.role = 'admin'
+  )
+);
