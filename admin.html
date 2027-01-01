@@ -30,10 +30,12 @@
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script>
 (function(){
 const SUPABASE_URL="https://jpgnxlaqhrboxulsttse.supabase.co";
 const SUPABASE_KEY="sb_publishable_RuMkgP35iez6JBQu_LMErQ_3QUclGpE";
+if(!window.supabase){const status=document.getElementById("loginMsg");if(status){status.className="error";status.textContent="Login சேவை ஏற்றப்படவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் திறக்கவும்.";}throw new Error("Supabase library failed to load");}
 const adminClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const statuses=["Pending","Confirmed","Preparing","Out for delivery","Delivered","Cancelled"];
 const money=n=>"<span style=\"color:#d62828\">₹"+Number(n||0).toFixed(2)+"</span>";
