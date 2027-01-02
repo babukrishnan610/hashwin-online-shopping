@@ -21,6 +21,9 @@ BEGIN
     RAISE EXCEPTION 'Enter the same valid mobile number used for this order.';
   END IF;
 
+  -- Use the same lock order as the order-placement trigger.
+  PERFORM pg_advisory_xact_lock(hashtext(v_phone));
+
   SELECT * INTO v_order
   FROM public.online_orders
   WHERE id = p_order_id
@@ -34,8 +37,6 @@ BEGIN
   IF v_order.status NOT IN ('Pending','Confirmed','Preparing') THEN
     RAISE EXCEPTION 'This order can no longer be cancelled. It has already moved to Out for Delivery or a later status.';
   END IF;
-
-  PERFORM pg_advisory_xact_lock(hashtext(v_phone));
 
   UPDATE public.online_orders
      SET status = 'Cancelled'
