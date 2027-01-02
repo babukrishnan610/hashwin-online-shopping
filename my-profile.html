@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#176b45"><title>My Profile · Hashwin Super Market</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f4;color:#17221b;font-family:system-ui,sans-serif}header{background:#176b45;color:#fff;padding:20px 14px;text-align:center}header h1{margin:0;font-size:23px}main{max-width:620px;margin:20px auto;padding:0 13px}.card{background:#fff;border:1px solid #dce8df;border-radius:15px;padding:18px;margin-bottom:14px}label{display:block;font-weight:750;margin:12px 0 6px}input,textarea,button{width:100%;font:inherit;padding:13px;border-radius:10px}input,textarea{border:1px solid #cbd8ce;background:#fff;color:#17221b}button{border:0;background:#176b45;color:#fff;font-weight:850;margin-top:14px}.secondary{display:block;text-align:center;background:#e8f1eb;color:#176b45;text-decoration:none;padding:13px;border-radius:10px;font-weight:800;margin-top:10px}.muted{font-size:13px;color:#65736b;line-height:1.5}.success{color:#176b45;font-weight:750}
+</style></head><body><header><h1>My Profile 👤</h1><div>Hashwin Super Market</div></header><main>
+<section class="card"><h2>My Delivery Details</h2><p class="muted">Your details are saved on this device and used automatically for your next orders. You can view or edit them here.</p>
+<div id="profileView"></div>
+<form id="profileForm" style="display:none" onsubmit="saveProfile(event)">
+<label for="name">Customer Name</label><input id="name" autocomplete="name" required minlength="2" placeholder="Enter your name">
+<label for="phone">Mobile Number</label><input id="phone" inputmode="tel" autocomplete="tel" required placeholder="10-digit mobile number">
+<label for="address">Full Delivery Address</label><textarea id="address" rows="4" autocomplete="street-address" required minlength="5" placeholder="Enter your full delivery address"></textarea>
+<button type="submit">Save My Profile</button></form>
+<p id="message" class="muted" role="status"></p>
+<a class="secondary" href="./index.html">← Back to Store</a>
+</section></main>
+<script>
+const KEY="ikh_customer_profile_v1";
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function getProfile(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
+function render(){const p=getProfile(),view=document.getElementById("profileView"),form=document.getElementById("profileForm");if(p&&p.name&&p.phone&&p.address){view.innerHTML='<p><b>Name</b><br>'+esc(p.name)+'</p><p><b>Mobile Number</b><br>'+esc(p.phone)+'</p><p><b>Delivery Address</b><br>'+esc(p.address).replace(/\n/g,"<br>")+'</p><button type="button" onclick="editProfile()">Edit My Profile</button>';form.style.display="none";}else{view.innerHTML='<p class="muted">Your profile will be saved automatically after your first successful order. You can also add your details here now.</p>';form.style.display="block";}}
+function editProfile(){const p=getProfile()||{};document.getElementById("name").value=p.name||"";document.getElementById("phone").value=p.phone||"";document.getElementById("address").value=p.address||"";document.getElementById("profileForm").style.display="block";document.getElementById("profileView").style.display="none";}
+function saveProfile(e){e.preventDefault();const name=document.getElementById("name").value.trim(),phone=document.getElementById("phone").value.trim(),address=document.getElementById("address").value.trim();if(name.length<2||phone.replace(/\D/g,"").length<10||address.length<5){document.getElementById("message").textContent="Please enter a valid name, 10-digit mobile number and full address.";return;}localStorage.setItem(KEY,JSON.stringify({name,phone,address,updated_at:new Date().toISOString()}));document.getElementById("message").textContent="Your profile has been saved successfully.";document.getElementById("message").className="success";document.getElementById("profileView").style.display="block";render();}
+render();
+</script></body></html>
