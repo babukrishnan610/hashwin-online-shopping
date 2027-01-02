@@ -135,7 +135,8 @@ async function order(){
   if(!response.ok)throw new Error(body?.message||body?.details||body?.hint||("HTTP "+response.status));
   const data=Array.isArray(body)?body[0]:body;
   if(!data?.success||!data?.order_id)throw new Error("Order could not be confirmed. Please check the server response.");
-  saveCustomerProfile(name,phone,address);\n  result.textContent="Order placed successfully. Order ID: "+data.order_id+" · Total "+rupee(payableTotal)+" · Status: "+data.status;
+  saveCustomerProfile(name,phone,address);
+  result.textContent="Order placed successfully. Order ID: "+data.order_id+" · Total "+rupee(payableTotal)+" · Status: "+data.status;
   result.innerHTML+=`<br><br><a href="./my-orders.html?phone=${encodeURIComponent(phone)}" style="display:inline-block;background:#2457a6;color:white;padding:11px 15px;border-radius:9px;text-decoration:none;font-weight:800">📦 View My Orders</a>`;
   if(payment==="UPI"){
    if(shopPayment.upi_enabled&&shopPayment.upi_id){
