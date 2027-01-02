@@ -372,7 +372,7 @@ window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();ins
 async function installIKH(){if(!installPrompt){alert("Open the Chrome menu and select Add to Home screen.");return}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;document.getElementById("installApp").style.display="none";}
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.log("PWA setup",err)));}
 loadProducts();loadShopPaymentSettings();loadShopProfile();loadCustomerProfile();initCustomerPreferences();update();
-</script>\n<script>\n(()=>{const h=document.querySelector("body>header");if(!h)return;const set=()=>document.documentElement.style.setProperty("--customer-header-height",h.getBoundingClientRect().height+"px");set();if("ResizeObserver" in window)new ResizeObserver(set).observe(h);window.addEventListener("resize",set,{passive:true});})();\n</script>\n</body></html>
+</script>\n<script>\n(()=>{const h=document.querySelector("body>header"),a=document.getElementById("customerStickyArea");if(!h||!a)return;const spacer=document.createElement("div");spacer.id="customerStickySpacer";a.after(spacer);const set=()=>{document.documentElement.style.setProperty("--customer-header-height",h.getBoundingClientRect().height+"px");spacer.style.height=a.getBoundingClientRect().height+"px"};a.style.position="fixed";a.style.zIndex="900";set();if("ResizeObserver" in window){new ResizeObserver(set).observe(h);new ResizeObserver(set).observe(a)}window.addEventListener("resize",set,{passive:true});})();\n</script>\n</body></html>
 <style>
 /* Center the contact numbers directly beneath the IKH logo */
 .right-brand{display:flex!important;flex-direction:column!important;align-items:center!important;justify-self:end!important;text-align:center!important;right:0!important;transform:none!important}
@@ -424,4 +424,12 @@ body>header .brand,body>header .sub,body>header #shopContactsDisplay,body>header
  body>header .head{min-height:92px!important;align-items:center!important}
  body>header .store-center-block{min-height:76px!important}
 }
+</style>
+
+<style>
+/* Lock welcome, navigation, discounts and search in place; only products scroll. */
+#customerStickyArea{position:fixed!important;top:var(--customer-header-height,150px)!important;left:50%!important;transform:translateX(-50%)!important;width:calc(100% - 32px)!important;max-width:948px!important;z-index:900!important;background:#f4f7f5!important;padding:0 0 8px!important;isolation:isolate!important;box-shadow:0 5px 10px #00000012!important}
+#customerStickyArea #search{position:static!important;top:auto!important;margin:8px 0!important}
+#customerStickySpacer{display:block!important;width:100%!important}
+@media(max-width:600px){#customerStickyArea{width:calc(100% - 20px)!important;max-width:none!important;background:#f3f6f4!important;padding-bottom:7px!important}}
 </style>
