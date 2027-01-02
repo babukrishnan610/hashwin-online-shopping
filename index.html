@@ -104,7 +104,7 @@ function applyCustomerLanguage(lang){
  document.documentElement.lang=lang;
  document.querySelectorAll("[data-lang-en]").forEach(el=>{const val=el.getAttribute("data-lang-"+lang);if(val!==null){if(el.tagName==="INPUT"||el.tagName==="TEXTAREA")el.placeholder=val;else el.textContent=val;}});
  const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
- while(n=walk.nextNode()){if(n.parentElement.closest("#products,#rows,#search,#languageSelect"))continue;const raw=n.nodeValue,trim=raw.trim();if(UI_TEXT[trim])n.nodeValue=raw.replace(trim,lang==="ta"?UI_TEXT[trim]:trim);}
+ while(n=walk.nextNode()){if(n.parentElement.closest("#products,#rows,#search,#languageSelect"))continue;const base=n.__ikhEnglishText||(n.__ikhEnglishText=n.nodeValue),trim=base.trim();if(UI_TEXT[trim])n.nodeValue=base.replace(trim,lang==="ta"?UI_TEXT[trim]:trim);}
 }
 function initCustomerPreferences(){
  const sel=document.getElementById("languageSelect");const lang=localStorage.getItem(CUSTOMER_LANG_KEY)||"en";
