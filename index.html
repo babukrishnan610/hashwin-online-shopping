@@ -56,28 +56,21 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #d5dfd8;border-ra
 
 
 .cart-policy{margin:10px 0;padding:11px;border-radius:10px;background:#fff5e6;border:1px solid #f0d49b;color:#754b00;font-size:13px;font-weight:750;line-height:1.5}.cart-policy.good{background:#eaf7ee;border-color:#b8dfc4;color:#176b45}.cart-policy.bad{background:#fff0f0;border-color:#efb5b5;color:#b42318}.cart-delivery{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #edf0ed;font-size:14px;font-weight:750}.offer-filters{display:flex;gap:7px;overflow-x:auto;padding:10px 0 5px;margin:4px 0;scrollbar-width:thin}.offer-chip{flex:0 0 auto;background:#fff0f0;color:#d71920;border:1px solid #d71920;border-radius:7px;padding:8px 11px;font-size:12px;font-weight:900;white-space:nowrap}.offer-chip.active,.offer-chip:focus{background:#d71920;color:#fff;outline:none}.offer-chip:active{transform:scale(.97)}</style></head><body>
-<header><div class="head"><div class="brand-wrap"><img src="./sami-brand.svg" class="sami-brand" alt="Devotional image"><div><div class="brand" id="shopStoreNameDisplay">Hashwin Super Market</div><div class="sub" id="shopAddressDisplay">Manali Newtown, Chennai</div><div id="shopContactsDisplay" style="display:inline-block;font-size:11px;line-height:1.7;margin-top:3px;padding:2px 8px;border-radius:5px;background:#d71920;color:#fff"></div></div><div class="right-brand"><img src="./ikh-brand.svg" class="ikh-brand" alt="IKH logo"></div></div><div class="head-actions"><select id="languageSelect" aria-label="Language" style="width:auto;padding:7px;border:0;font-weight:800"><option value="en">English</option><option value="ta">தமிழ்</option></select><a href="./admin.html">Admin</a><a href="./my-orders.html" style="background:#fff7dc;color:#805500">My Orders 📦</a><button id="installApp" class="cartbtn" style="display:none" onclick="installIKH()">IKH App ⬇</button><button class="cartbtn" onclick="toggleCart()">Cart 🛍️ <span id="count">0</span></button></div><div class="header-total"><small>Cart Total</small><strong id="headerTotal">₹0.00</strong></div></div></header>
+<header><div class="head"><div class="brand-wrap"><img src="./sami-brand.svg" class="sami-brand" alt="Devotional image"><div><div class="brand" id="shopStoreNameDisplay">Hashwin Super Market</div><div class="sub" id="shopAddressDisplay">Manali Newtown, Chennai</div><div id="shopContactsDisplay" style="display:inline-block;font-size:11px;line-height:1.7;margin-top:3px;padding:2px 8px;border-radius:5px;background:#d71920;color:#fff"></div></div><div class="right-brand"><img src="./ikh-brand.svg" class="ikh-brand" alt="IKH logo"></div></div><div class="head-actions"><select id="languageSelect" aria-label="Language" style="width:auto;padding:7px;border:0;font-weight:800"><option value="en">English</option><option value="ta">தமிழ்</option></select><a href="./admin.html">Admin</a><a href="./my-profile.html" style="background:#e8f1ff;color:#2457a6">My Profile 👤</a><a href="./my-orders.html" style="background:#fff7dc;color:#805500">My Orders 📦</a><button id="installApp" class="cartbtn" style="display:none" onclick="installIKH()">IKH App ⬇</button><button class="cartbtn" onclick="toggleCart()">Cart 🛍️ <span id="count">0</span></button></div><div class="header-total"><small>Cart Total</small><strong id="headerTotal">₹0.00</strong></div></div></header>
 <main><section class="hero"><h2>Welcome! Shop from Home</h2><div>Choose products and add them to your cart.</div></section>
 <section id="offerFilters" class="offer-filters" aria-label="Discount Offers"><button type="button" class="offer-chip active" onclick="setOffer(null)">All Products</button><button type="button" class="offer-chip" onclick="setOffer(0)">0–20% OFF</button><button type="button" class="offer-chip" onclick="setOffer(20)">20–30% OFF</button><button type="button" class="offer-chip" onclick="setOffer(30)">30–40% OFF</button><button type="button" class="offer-chip" onclick="setOffer(40)">40–50% OFF</button><button type="button" class="offer-chip" onclick="setOffer(50)">50%+ OFF</button></section>
 <p><input id="search" placeholder="Search products" oninput="render()"></p><section id="products" class="grid"></section>
 <section id="cart" class="panel"><h3>Your Cart</h3><button type="button" class="secondary" style="background:#b42318;color:white;margin-bottom:10px" onclick="clearCart()">🗑️ Clear Cart</button><div id="rows"></div><div id="cartPolicy" class="cart-policy">Minimum order value is ₹300. Add products worth ₹300 or more.</div><div class="cart-delivery"><span>Subtotal</span><b id="cartSubtotal">₹0.00</b></div><div class="cart-delivery"><span>Delivery Fee</span><b id="deliveryCharge">₹0.00</b></div><div class="total" id="total">Total: ₹0</div><button class="primary" onclick="checkout()">Continue</button></section>
-<section id="checkout" class="panel"><h3>Customer Details</h3><div class="formgrid">
-<input id="customer" placeholder="Customer Name"><input id="phone" placeholder="Mobile Number" inputmode="tel">
-<textarea id="address" class="wide" rows="3" placeholder="Full Delivery Address"></textarea>
-<select id="payment" class="wide"><option>Cash on Delivery</option><option>UPI</option></select></div>
+<section id="checkout" class="panel"><h3>Customer Details</h3><div id="customerDetailsFields" class="formgrid"><input id="customer" placeholder="Customer Name"><input id="phone" placeholder="Mobile Number" inputmode="tel"><textarea id="address" class="wide" rows="3" placeholder="Full Delivery Address"></textarea></div><p id="savedProfileNotice" class="note" style="display:none">Using your saved delivery details. To view or edit them, open My Profile.</p><select id="payment" class="wide"><option>Cash on Delivery</option><option>UPI</option></select>
 <p class="note" id="upiNote">Loading UPI payment details…</p>
 <button class="primary" id="placeOrderBtn" onclick="order()">Place Order</button><p id="result" class="note" role="status" aria-live="polite"></p></section></main>
 <footer id="shopFooter">Hashwin Super Market · Manali Newtown, Phase 2, 5th Block</footer>
 <script>
 // Customer profile is stored on this device/browser (no OTP or customer login).
 const CUSTOMER_PROFILE_KEY="ikh_customer_profile_v1";
-function loadCustomerProfile(){
- try{const p=JSON.parse(localStorage.getItem(CUSTOMER_PROFILE_KEY)||"null");if(!p)return;
- document.getElementById("customer").value=p.name||"";
- document.getElementById("phone").value=p.phone||"";
- document.getElementById("address").value=p.address||"";
- }catch(e){console.log("Customer profile unavailable",e)}
-}
+function getCustomerProfile(){try{return JSON.parse(localStorage.getItem(CUSTOMER_PROFILE_KEY)||"null")}catch(e){return null}}
+function renderCustomerProfile(){const p=getCustomerProfile(),fields=document.getElementById("customerDetailsFields"),notice=document.getElementById("savedProfileNotice");if(p&&p.name&&p.phone&&p.address){document.getElementById("customer").value=p.name;document.getElementById("phone").value=p.phone;document.getElementById("address").value=p.address;fields.style.display="none";notice.style.display="block";}else{fields.style.display="grid";notice.style.display="none";}}
+function loadCustomerProfile(){renderCustomerProfile();}
 function saveCustomerProfile(name,phone,address){
  try{localStorage.setItem(CUSTOMER_PROFILE_KEY,JSON.stringify({name,phone,address,updated_at:new Date().toISOString()}));}catch(e){console.log("Customer profile could not be saved",e)}
 }
@@ -125,7 +118,7 @@ function clearCart(){if(!Object.keys(cart).length){alert("Your cart is already e
 function toggleCart(){document.getElementById("cart").classList.toggle("show");update()}
 function checkout(){const subtotal=Object.entries(cart).reduce((sum,[i,q])=>sum+items[Number(i)][2]*q,0);if(!Object.keys(cart).length){alert("Please add products to your cart first.");return}if(subtotal<300){alert("Minimum order is ₹300. Add another  "+rupee(300-subtotal)+"  worth of products to get free delivery.");document.getElementById("cart").classList.add("show");return}document.getElementById("checkout").classList.add("show");document.getElementById("checkout").scrollIntoView({behavior:"smooth"})}
 async function order(){
- const name=document.getElementById("customer").value.trim(),phone=document.getElementById("phone").value.trim(),address=document.getElementById("address").value.trim(),payment=document.getElementById("payment").value;
+ const saved=getCustomerProfile();const name=(saved?.name||document.getElementById("customer").value).trim(),phone=(saved?.phone||document.getElementById("phone").value).trim(),address=(saved?.address||document.getElementById("address").value).trim(),payment=document.getElementById("payment").value;
  const result=document.getElementById("result"),button=document.getElementById("placeOrderBtn");
  const subtotal=Object.entries(cart).reduce((sum,[i,q])=>sum+items[Number(i)][2]*q,0);if(subtotal<300){result.textContent="Minimum order is ₹300. Add another  "+rupee(300-subtotal)+"  worth of products to get free delivery.";document.getElementById("cart").classList.add("show");return}if(name.length<2||phone.replace(/\D/g,"").length<10||address.length<5||!Object.keys(cart).length){result.textContent="Please check your name, valid 10-digit mobile number, full address and selected products.";return}
  let deliveryFee=subtotal>=1000?0:10;
@@ -139,7 +132,7 @@ async function order(){
   if(!response.ok)throw new Error(body?.message||body?.details||body?.hint||("HTTP "+response.status));
   const data=Array.isArray(body)?body[0]:body;
   if(!data?.success||!data?.order_id)throw new Error("Order could not be confirmed. Please check the server response.");
-  saveCustomerProfile(name,phone,address);
+  saveCustomerProfile(name,phone,address);renderCustomerProfile();
   result.textContent="Order placed successfully. Order ID: "+data.order_id+" · Total "+rupee(payableTotal)+" · Status: "+data.status;
   result.innerHTML+=`<br><br><a href="./my-orders.html?phone=${encodeURIComponent(phone)}" style="display:inline-block;background:#2457a6;color:white;padding:11px 15px;border-radius:9px;text-decoration:none;font-weight:800">📦 View My Orders</a>`;
   if(payment==="UPI"){
