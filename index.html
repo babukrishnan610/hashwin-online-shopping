@@ -127,7 +127,10 @@ function checkout(){const subtotal=Object.entries(cart).reduce((sum,[i,q])=>sum+
 async function order(){
  const name=document.getElementById("customer").value.trim(),phone=document.getElementById("phone").value.trim(),address=document.getElementById("address").value.trim(),payment=document.getElementById("payment").value;
  const result=document.getElementById("result"),button=document.getElementById("placeOrderBtn");
- const subtotal=Object.entries(cart).reduce((sum,[i,q])=>sum+items[Number(i)][2]*q,0);const deliveryFee=subtotal>=1000?0:10;const payableTotal=subtotal+deliveryFee;if(subtotal<300){result.textContent="Minimum order is ₹300. Add another  "+rupee(300-subtotal)+"  worth of products to get free delivery.";document.getElementById("cart").classList.add("show");return}if(name.length<2||phone.length<8||address.length<5||!Object.keys(cart).length){result.textContent="Please check your name, valid mobile number, full address and selected products.";return}
+ const subtotal=Object.entries(cart).reduce((sum,[i,q])=>sum+items[Number(i)][2]*q,0);if(subtotal<300){result.textContent="Minimum order is ₹300. Add another  "+rupee(300-subtotal)+"  worth of products to get free delivery.";document.getElementById("cart").classList.add("show");return}if(name.length<2||phone.replace(/\\D/g,"").length<10||address.length<5||!Object.keys(cart).length){result.textContent="Please check your name, valid 10-digit mobile number, full address and selected products.";return}
+ let deliveryFee=subtotal>=1000?0:10;
+ try{const batchRes=await fetch(SUPABASE_URL+"/rest/v1/rpc/get_customer_delivery_batch_summary",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({p_phone:phone})});if(batchRes.ok){const batch=await batchRes.json();const prior=Number(batch.existing_subtotal)||0,priorCount=Number(batch.existing_order_count)||0;deliveryFee=(priorCount===0&&prior+subtotal<1000)?10:0;}}catch(e){console.log("Delivery batch preview unavailable; server will apply delivery rules",e)}
+ const payableTotal=subtotal+deliveryFee;
  const p_items=Object.entries(cart).map(([i,quantity])=>({name:items[Number(i)][0],unit_price:items[Number(i)][2],quantity}));
  button.disabled=true;button.textContent="Placing your order…";result.textContent="Please wait.";
  try{
