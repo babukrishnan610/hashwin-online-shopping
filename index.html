@@ -372,7 +372,30 @@ window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();ins
 async function installIKH(){if(!installPrompt){alert("Open the Chrome menu and select Add to Home screen.");return}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;document.getElementById("installApp").style.display="none";}
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.log("PWA setup",err)));}
 loadProducts();loadShopPaymentSettings();loadShopProfile();loadCustomerProfile();initCustomerPreferences();update();
-</script>\n<script>\n(()=>{const h=document.querySelector("body>header"),a=document.getElementById("customerStickyArea");if(!h||!a)return;const spacer=document.createElement("div");spacer.id="customerStickySpacer";a.after(spacer);const set=()=>{document.documentElement.style.setProperty("--customer-header-height",h.getBoundingClientRect().height+"px");spacer.style.height=a.getBoundingClientRect().height+"px"};a.style.position="fixed";a.style.zIndex="900";set();if("ResizeObserver" in window){new ResizeObserver(set).observe(h);new ResizeObserver(set).observe(a)}window.addEventListener("resize",set,{passive:true});})();\n</script>\n</body></html>
+</script>
+<script>
+(()=> {
+ const header=document.querySelector("body>header");
+ const area=document.getElementById("customerStickyArea");
+ if(!header||!area)return;
+ let spacer=document.getElementById("customerStickySpacer");
+ if(!spacer){spacer=document.createElement("div");spacer.id="customerStickySpacer";area.after(spacer);}
+ const measure=()=>{
+  const headerHeight=header.getBoundingClientRect().height;
+  const areaHeight=area.getBoundingClientRect().height;
+  document.documentElement.style.setProperty("--customer-header-height",headerHeight+"px");
+  spacer.style.height=areaHeight+"px";
+ };
+ area.style.position="fixed";
+ area.style.zIndex="900";
+ measure();
+ if("ResizeObserver" in window){
+  new ResizeObserver(measure).observe(header);
+  new ResizeObserver(measure).observe(area);
+ }
+ window.addEventListener("resize",measure,{passive:true});
+})();
+</script>\n</body></html>
 <style>
 /* Center the contact numbers directly beneath the IKH logo */
 .right-brand{display:flex!important;flex-direction:column!important;align-items:center!important;justify-self:end!important;text-align:center!important;right:0!important;transform:none!important}
