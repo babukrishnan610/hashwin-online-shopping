@@ -129,10 +129,25 @@ async function loadShopProfile(){
 }
 async function saveShopProfile(){
  const store_name=document.getElementById("shopStoreName").value.trim(),address=document.getElementById("shopAddress").value.trim(),phone_primary=document.getElementById("shopPhonePrimary").value.trim(),phone_secondary=document.getElementById("shopPhoneSecondary").value.trim(),m=document.getElementById("shopProfileMsg"),b=document.querySelector('#shopProfileSettings button');
- if(store_name.length<2||address.length<5||phone_primary.replace(/\D/g,"").length<8){m.textContent="கடைப் பெயர், முகவரி, முதன்மை மொபைல் எண்ணைச் சரிபார்க்கவும்.";return}
- b.disabled=true;m.textContent="சேமிக்கப்படுகிறது…";
- try{const r=await adminClient.rpc("admin_update_shop_profile",{p_store_name:store_name,p_address:address,p_phone_primary:phone_primary,p_phone_secondary:phone_secondary});if(r.error)throw r.error;applyShopProfile(r.data||{store_name,address,phone_primary,phone_secondary});m.textContent="கடை விவரங்கள் வெற்றிகரமாகச் சேமிக்கப்பட்டன. Customer App மற்றும் My Orders-ல் புதிய விவரங்கள் தெரியும்.";const frame=document.getElementById("customerPreviewFrame");if(frame){frame.src="./index.html?v="+Date.now();frame.dataset.loaded="1";}}
- catch(e){m.textContent="சேமிக்க முடியவில்லை: "+e.message;}finally{b.disabled=false;}
+ if(store_name.length<2||address.length<5||phone_primary.replace(/\D/g,"").length<8){m.className="error";m.textContent="கடைப் பெயர், முகவரி, முதன்மை மொபைல் எண்ணைச் சரிபார்க்கவும்.";alert(m.textContent);return}
+ b.disabled=true;m.className="muted";m.textContent="சேமிக்கப்படுகிறது… Supabase-ல் உறுதிப்படுத்தப்படுகிறது.";
+ try{
+  const r=await adminClient.rpc("admin_update_shop_profile",{p_store_name:store_name,p_address:address,p_phone_primary:phone_primary,p_phone_secondary:phone_secondary});
+  if(r.error)throw r.error;
+  const check=await adminClient.rpc("get_shop_profile");
+  if(check.error)throw check.error;
+  const saved=check.data||{};
+  if(saved.store_name!==store_name||saved.address!==address||saved.phone_primary!==phone_primary||String(saved.phone_secondary||"")!==phone_secondary)throw new Error("சேமித்த விவரங்கள் Database-ல் உறுதியாகவில்லை. மீண்டும் முயற்சிக்கவும்.");
+  applyShopProfile(saved);
+  document.getElementById("shopStoreName").value=saved.store_name;
+  document.getElementById("shopAddress").value=saved.address;
+  document.getElementById("shopPhonePrimary").value=saved.phone_primary;
+  document.getElementById("shopPhoneSecondary").value=saved.phone_secondary||"";
+  m.className="success";m.textContent="✓ Database-ல் சேமிப்பு உறுதி செய்யப்பட்டது. Customer App-ஐ புதுப்பிக்கவும்.";
+  const frame=document.getElementById("customerPreviewFrame");if(frame){frame.src="./index.html?profile_refresh="+Date.now();frame.dataset.loaded="1";}
+  alert("கடை விவரங்கள் Database-ல் வெற்றிகரமாக சேமிக்கப்பட்டது. Customer App-ஐ திறந்து Refresh செய்யுங்கள்.");
+ }catch(e){m.className="error";m.textContent="சேமிக்க முடியவில்லை: "+(e.message||String(e));alert("கடை விவரங்கள் சேமிக்கப்படவில்லை. காரணம்: "+(e.message||String(e)));}
+ finally{b.disabled=false;}
 }
 async function loadPaymentSettings(){const m=document.getElementById("upiSettingsMsg");try{const r=await adminClient.rpc("get_shop_payment_settings");if(r.error)throw r.error;const s=r.data||{};document.getElementById("upiEnabled").checked=!!s.upi_enabled;document.getElementById("upiId").value=s.upi_id||"";document.getElementById("upiPayee").value=s.payee_name||"Hashwin Super Market";m.textContent="தற்போதைய UPI அமைப்பு ஏற்றப்பட்டது."}catch(e){m.textContent="UPI அமைப்பை ஏற்ற முடியவில்லை: "+e.message}}
 async function savePaymentSettings(){const enabled=document.getElementById("upiEnabled").checked,upi=document.getElementById("upiId").value.trim(),payee=document.getElementById("upiPayee").value.trim(),m=document.getElementById("upiSettingsMsg");try{const r=await adminClient.rpc("admin_update_shop_payment_settings",{p_upi_enabled:enabled,p_upi_id:upi,p_payee_name:payee});if(r.error)throw r.error;m.textContent="UPI விவரங்கள் சேமிக்கப்பட்டன. Customer App-ஐ refresh செய்தால் புதிய விவரம் வரும்."}catch(e){m.textContent="சேமிக்க முடியவில்லை: "+e.message}}
