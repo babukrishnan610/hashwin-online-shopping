@@ -8,8 +8,8 @@ self.addEventListener("push",event=>{
  const count=Math.max(0,Number(data.count||1));
  event.waitUntil((async()=>{
   try{if(count&&self.registration.setAppBadge)await self.registration.setAppBadge(count);else if(!count&&self.registration.clearAppBadge)await self.registration.clearAppBadge()}catch(e){}
-  await self.registration.showNotification(data.title||"IKH Market · புதிய ஆர்டர்",{
-   body:data.body||("புதிய ஆர்டர் வந்துள்ளது. மொத்தம் "+count+" Pending ஆர்டர்கள்."),
+  await self.registration.showNotification(data.title||"IKH Market · New Order",{
+   body:data.body||("New order received. Total "+count+" Pending pending orders."),
    icon:"./ikh-icon.svg",badge:"./ikh-icon.svg",tag:"ikh-pending-orders",renotify:true,
    data:{url:data.url||"./admin.html"}
   });
