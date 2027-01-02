@@ -146,6 +146,21 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #d5dfd8;border-ra
  .cart-count{min-width:22px!important;height:22px!important;font-size:12px!important}
 }
 
+
+/* Header sizing: move IKH farther right, align it over Cart, enlarge both images */
+.head{grid-template-columns:68px minmax(0,1fr) 82px!important;gap:7px 9px!important}
+.sami-brand{width:62px!important;height:68px!important;object-fit:contain!important}
+.right-brand{grid-column:3!important;grid-row:1!important;justify-self:end!important;align-self:center!important;width:100%!important;align-items:flex-end!important}
+.ikh-brand{width:82px!important;height:62px!important;object-fit:contain!important}
+.header-cart{grid-column:3!important;grid-row:2!important;justify-self:end!important}
+@media(max-width:600px){
+ header{padding-left:5px!important;padding-right:2px!important}
+ .head{grid-template-columns:56px minmax(0,1fr) 70px!important;gap:6px 5px!important}
+ .sami-brand{width:54px!important;height:60px!important}
+ .right-brand{justify-self:end!important;width:100%!important;align-items:flex-end!important}
+ .ikh-brand{width:72px!important;height:54px!important}
+ .header-cart{justify-self:end!important;width:62px!important;height:54px!important}
+}
 </style></head><body>
 <header><div class="head"><div class="brand-wrap"><img src="./sami-brand.svg" class="sami-brand" alt="Devotional image"><div><div class="brand" id="shopStoreNameDisplay">Hashwin Super Market</div><div class="sub" id="shopAddressDisplay">Manali Newtown, Chennai</div><div id="shopContactsDisplay" style="display:inline-block;font-size:11px;line-height:1.7;margin-top:3px;padding:2px 8px;border-radius:5px;background:#d71920;color:#fff"></div></div><div class="right-brand"><img src="./ikh-brand.svg" class="ikh-brand" alt="IKH logo"></div></div><div class="left-stack"><a class="admin-under-sami" href="./admin.html">Admin</a><select id="languageSelect" aria-label="Language"><option value="en">Language</option><option value="en">English</option><option value="ta">தமிழ்</option></select></div><div class="head-actions"><a href="./my-profile.html" style="background:#e8f1ff;color:#111">My Profile 👤</a><a href="./my-orders.html" style="background:#fff7dc;color:#111">My Orders 📦</a><button id="installApp" class="cartbtn" style="display:none" onclick="installIKH()">IKH App ⬇</button></div><button class="header-cart" onclick="toggleCart()" aria-label="Open shopping cart"><span class="cart-icon">🛒</span><span class="cart-label">Cart</span><span id="count" class="cart-count">0</span></button></div></header>
 <main><section class="hero"><h2>Welcome! Shop from Home</h2><div>Choose products and add them to your cart.</div></section>
