@@ -12,7 +12,8 @@ DECLARE
   v_phone text;
   v_existing_subtotal numeric(12,2);
   v_existing_count integer;
-  v_batch_subtotal numeric(12,2);\n  v_new_subtotal numeric(12,2);
+  v_batch_subtotal numeric(12,2);
+  v_new_subtotal numeric(12,2);
 BEGIN
   v_phone := regexp_replace(coalesce(NEW.phone,''), '[^0-9]', '', 'g');
   IF length(v_phone) < 10 THEN
@@ -35,7 +36,10 @@ BEGIN
     AND o.created_at::date = current_date
     AND o.status NOT IN ('Delivered','Cancelled');
 
-  -- The order RPC may already include a delivery fee in total_amount.\n  -- Remove it before applying the single authoritative delivery charge.\n  v_new_subtotal := greatest(0, coalesce(NEW.total_amount,0) - coalesce(NEW.delivery_charge,0));\n  v_batch_subtotal := v_existing_subtotal + v_new_subtotal;
+  -- The order RPC may already include a delivery fee in total_amount.
+  -- Remove it before applying the single authoritative delivery charge.
+  v_new_subtotal := greatest(0, coalesce(NEW.total_amount,0) - coalesce(NEW.delivery_charge,0));
+  v_batch_subtotal := v_existing_subtotal + v_new_subtotal;
 
   IF v_existing_count = 0 AND v_batch_subtotal < 1000 THEN
     NEW.delivery_charge := 10;
