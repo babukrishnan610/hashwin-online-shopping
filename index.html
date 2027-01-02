@@ -109,8 +109,45 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #d5dfd8;border-ra
  .cart-count{min-width:21px;height:21px;font-size:12px}
 }
 
+
+/* Final header layout: admin + language stacked; profile + orders beside; IKH top-right */
+.head{display:grid!important;grid-template-columns:58px minmax(0,1fr) 68px!important;grid-template-rows:auto auto!important;gap:6px 7px!important;align-items:center!important}
+.brand-wrap{display:contents!important}
+.sami-brand{grid-column:1!important;grid-row:1!important;width:50px!important;height:52px!important}
+.brand-wrap>div{grid-column:2!important;grid-row:1!important;text-align:left!important;min-width:0}
+.right-brand{grid-column:3!important;grid-row:1!important;justify-self:end!important;align-self:start!important;display:flex!important;align-items:flex-end!important}
+.ikh-brand{width:66px!important;height:48px!important;object-fit:contain!important}
+.left-stack{grid-column:1!important;grid-row:2!important;display:flex!important;flex-direction:column!important;gap:5px!important;align-self:start!important;width:100%!important}
+.admin-under-sami{display:block!important;grid-column:auto!important;grid-row:auto!important;width:100%!important;padding:6px 2px!important;font-size:11px!important;text-align:center!important}
+.left-stack #languageSelect{width:100%!important;max-width:none!important;padding:6px 2px!important;font-size:11px!important;font-weight:850!important;text-align:center!important;border:1px solid #d7e0e8!important;border-radius:7px!important;background:#fff!important;color:#111!important}
+.head-actions{grid-column:2!important;grid-row:2!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;width:100%!important;height:auto!important;min-width:0!important;background:#fff!important;border:2px solid #d7e0e8!important;border-radius:10px!important;padding:5px!important}
+.head-actions a{flex:1 1 0!important;min-width:0!important;white-space:normal!important;text-align:center!important;color:#111!important;padding:8px 3px!important;font-size:11px!important;line-height:1.15!important}
+.header-cart{grid-column:3!important;grid-row:2!important;justify-self:end!important;align-self:center!important;width:62px!important;height:54px!important;border-radius:11px!important;background:#fff!important;color:#111!important;border:2px solid #2457a6!important;box-shadow:0 2px 6px #0002!important}
+.header-cart .cart-label{color:#111!important;font-size:11px!important;font-weight:950!important}
+.header-cart .cart-icon{font-size:20px!important}
+.cart-count{background:#fff!important;color:#d71920!important;border:2px solid #d71920!important;animation:cartCountFlash .8s infinite!important}
+@keyframes cartCountFlash{0%,100%{background:#fff!important;box-shadow:0 0 0 2px #fff,0 0 3px #fff}50%{background:#ffeb3b!important;box-shadow:0 0 0 3px #ffeb3b,0 0 12px #ffeb3b}}
+@media(max-width:600px){
+ header{padding:8px 7px!important}
+ .head{grid-template-columns:49px minmax(0,1fr) 61px!important;gap:5px!important}
+ .sami-brand{width:44px!important;height:46px!important}
+ .ikh-brand{width:59px!important;height:43px!important}
+ .brand{font-size:clamp(17px,5.2vw,23px)!important}
+ .sub{font-size:9px!important;padding:3px 4px!important}
+ #shopContactsDisplay{font-size:9px!important}
+ .left-stack{gap:4px!important}
+ .admin-under-sami{font-size:10px!important;padding:6px 1px!important}
+ .left-stack #languageSelect{font-size:10px!important;padding:6px 0!important}
+ .head-actions{gap:4px!important;padding:4px!important}
+ .head-actions a{font-size:10px!important;padding:7px 2px!important}
+ .header-cart{width:56px!important;height:50px!important}
+ .header-cart .cart-icon{font-size:19px!important}
+ .header-cart .cart-label{font-size:10px!important}
+ .cart-count{min-width:22px!important;height:22px!important;font-size:12px!important}
+}
+
 </style></head><body>
-<header><div class="head"><div class="brand-wrap"><img src="./sami-brand.svg" class="sami-brand" alt="Devotional image"><div><div class="brand" id="shopStoreNameDisplay">Hashwin Super Market</div><div class="sub" id="shopAddressDisplay">Manali Newtown, Chennai</div><div id="shopContactsDisplay" style="display:inline-block;font-size:11px;line-height:1.7;margin-top:3px;padding:2px 8px;border-radius:5px;background:#d71920;color:#fff"></div></div><div class="right-brand"><img src="./ikh-brand.svg" class="ikh-brand" alt="IKH logo"></div></div><a class="admin-under-sami" href="./admin.html">Admin</a><div class="head-actions"><select id="languageSelect" aria-label="Language" style="width:auto;padding:7px;border:0;font-weight:800"><option value="en">Language</option><option value="en">English</option><option value="ta">தமிழ்</option></select><a href="./my-profile.html" style="background:#e8f1ff;color:#2457a6">My Profile 👤</a><a href="./my-orders.html" style="background:#fff7dc;color:#805500">My Orders 📦</a><button id="installApp" class="cartbtn" style="display:none" onclick="installIKH()">IKH App ⬇</button></div><button class="header-cart" onclick="toggleCart()" aria-label="Open shopping cart"><span class="cart-icon">🛒</span><span class="cart-label">Cart</span><span id="count" class="cart-count">0</span></button></div></header>
+<header><div class="head"><div class="brand-wrap"><img src="./sami-brand.svg" class="sami-brand" alt="Devotional image"><div><div class="brand" id="shopStoreNameDisplay">Hashwin Super Market</div><div class="sub" id="shopAddressDisplay">Manali Newtown, Chennai</div><div id="shopContactsDisplay" style="display:inline-block;font-size:11px;line-height:1.7;margin-top:3px;padding:2px 8px;border-radius:5px;background:#d71920;color:#fff"></div></div><div class="right-brand"><img src="./ikh-brand.svg" class="ikh-brand" alt="IKH logo"></div></div><div class="left-stack"><a class="admin-under-sami" href="./admin.html">Admin</a><select id="languageSelect" aria-label="Language"><option value="en">Language</option><option value="en">English</option><option value="ta">தமிழ்</option></select></div><div class="head-actions"><a href="./my-profile.html" style="background:#e8f1ff;color:#111">My Profile 👤</a><a href="./my-orders.html" style="background:#fff7dc;color:#111">My Orders 📦</a><button id="installApp" class="cartbtn" style="display:none" onclick="installIKH()">IKH App ⬇</button></div><button class="header-cart" onclick="toggleCart()" aria-label="Open shopping cart"><span class="cart-icon">🛒</span><span class="cart-label">Cart</span><span id="count" class="cart-count">0</span></button></div></header>
 <main><section class="hero"><h2>Welcome! Shop from Home</h2><div>Choose products and add them to your cart.</div></section>
 <section id="offerFilters" class="offer-filters" aria-label="Discount Offers"><button type="button" class="offer-chip active" onclick="setOffer(null)">All Products</button><button type="button" class="offer-chip" onclick="setOffer(0)">0–20% OFF</button><button type="button" class="offer-chip" onclick="setOffer(20)">20–30% OFF</button><button type="button" class="offer-chip" onclick="setOffer(30)">30–40% OFF</button><button type="button" class="offer-chip" onclick="setOffer(40)">40–50% OFF</button><button type="button" class="offer-chip" onclick="setOffer(50)">50%+ OFF</button></section>
 <p><input id="search" placeholder="Search products" oninput="render()"></p><section id="products" class="grid"></section>
