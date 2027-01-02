@@ -1,7 +1,7 @@
--- Hashwin Super Market: admin-only deletion for online orders
--- Compatible with the existing staff_profiles admin model.
--- Allows Admin to remove any explicitly selected order (including Pending).
--- Run once in Supabase Dashboard > SQL Editor.
+-- Hashwin Super Market: Admin-only order deletion
+-- Fixes missing public.is_admin(); uses the existing staff_profiles table.
+-- Admin may delete only the exact order IDs selected in the Admin screen.
+-- Run this whole script once in Supabase SQL Editor.
 
 create or replace function public.admin_delete_online_order(p_order_id uuid)
 returns boolean
@@ -26,7 +26,10 @@ begin
     raise exception 'சரியான Order ID வழங்கப்படவில்லை';
   end if;
 
-  -- Delete only the exact order ID explicitly sent by the Admin UI.
+  -- Remove child rows first, then only the selected parent order.
+  delete from public.online_order_items
+  where order_id = p_order_id;
+
   delete from public.online_orders
   where id = p_order_id;
 
@@ -36,7 +39,6 @@ begin
     raise exception 'இந்த ஆர்டர் கிடைக்கவில்லை அல்லது ஏற்கனவே நீக்கப்பட்டுள்ளது.';
   end if;
 
-  -- Existing online_order_items foreign key cascades on parent deletion.
   return true;
 end;
 $$;
