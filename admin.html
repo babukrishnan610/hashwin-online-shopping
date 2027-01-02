@@ -105,22 +105,33 @@ function printOrder(id){const o=(window.__ikhOrders||[]).find(x=>String(x.id)===
 function localDateKey(d){const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")}
 function renderSalesReport(){
  const out=document.getElementById("salesReportResult");if(!out)return;
- const now=new Date(),today=localDateKey(now);
+ const today=localDateKey(new Date());
  const fromEl=document.getElementById("salesFrom"),toEl=document.getElementById("salesTo");
  if(!fromEl.value)fromEl.value=today;if(!toEl.value)toEl.value=today;
  const from=fromEl.value,to=toEl.value;
  if(!from||!to){out.innerHTML='<p class="error">தொடக்க தேதி மற்றும் முடிவு தேதியைத் தேர்வு செய்யவும்.</p>';return}
  if(from>to){out.innerHTML='<p class="error">முடிவு தேதி தொடக்க தேதிக்கு முன்பாக இருக்கக்கூடாது.</p>';return}
  const orders=window.__ikhOrders||[],products=window.__ikhProducts||[];
+ const norm=v=>String(v??"").normalize("NFKC").trim().toLocaleLowerCase().replace(/\\s+/g," ");
  const productMap=new Map();
- products.forEach(p=>{const price=Number(p.purchase_price||0);[p.name_ta,p.name_en,p.name].filter(Boolean).forEach(n=>productMap.set(String(n).trim().toLocaleLowerCase(),price))});
- const delivered=orders.filter(o=>String(o.status).toLowerCase()==="delivered"&&localDateKey(o.created_at)>=from&&localDateKey(o.created_at)<=to);
- let sales=0,cost=0,unknown=0,qtyTotal=0;const rows=new Map();
+ products.forEach(p=>{
+  const cost=Number(p.purchase_price||0);
+  [p.id,p.name_ta,p.name_en,p.name].filter(v=>v!==null&&v!==undefined&&String(v).trim()!=="").forEach(v=>productMap.set(norm(v),cost));
+ });
+ const delivered=orders.filter(o=>norm(o.status)==="delivered"&&o.created_at&&localDateKey(o.created_at)>=from&&localDateKey(o.created_at)<=to);
+ let sales=0,cost=0,unknown=0,qtyTotal=0,itemsSeen=0;const rows=new Map();
  delivered.forEach(o=>{
   sales+=Number(o.total_amount||0);
-  (o.items||[]).forEach(i=>{
-   const name=String(i.product_name||"").trim(),key=name.toLocaleLowerCase(),qty=Number(i.quantity||0),revenue=Number(i.line_total||0);
-   const found=productMap.has(key),unitCost=found?Number(productMap.get(key)||0):0,hasCost=found&&unitCost>0;
+  const items=Array.isArray(o.items)?o.items:(Array.isArray(o.order_items)?o.order_items:[]);
+  items.forEach(i=>{
+   itemsSeen++;
+   const name=String(i.product_name??i.name_ta??i.name??i.product?.name_ta??i.product?.name_en??"பொருள்").trim();
+   const key=norm(name),productId=i.product_id??i.product?.id;
+   const qty=Number(i.quantity??i.qty??0);
+   const revenue=Number(i.line_total??i.total_price??i.subtotal??(Number(i.unit_price??i.price??0)*qty));
+   let hasCost=false,unitCost=0;
+   if(productId!==null&&productId!==undefined&&productMap.has(norm(productId))){unitCost=Number(productMap.get(norm(productId))||0);hasCost=unitCost>0}
+   else if(productMap.has(key)){unitCost=Number(productMap.get(key)||0);hasCost=unitCost>0}
    const itemCost=hasCost?unitCost*qty:0;
    if(!hasCost)unknown++;
    cost+=itemCost;qtyTotal+=qty;
@@ -130,9 +141,10 @@ function renderSalesReport(){
   });
  });
  const profit=sales-cost;
- const productRows=[...rows.values()].sort((a,b)=>b.revenue-a.revenue).map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.qty+'</td><td>'+money(x.cost)+'</td><td>'+money(x.revenue)+'</td><td>'+money(x.revenue-x.cost)+(x.unknown?' <span class="muted">*விலை இல்லை</span>':'')+'</td></tr>').join("");
+ const productRows=[...rows.values()].sort((a,b)=>b.revenue-a.revenue).map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.qty+'</td><td>'+money(x.cost)+'</td><td>'+money(x.revenue)+'</td><td>'+money(x.revenue-x.cost)+(x.unknown?' <span class="muted">*Purchase Price இல்லை</span>':'')+'</td></tr>').join("");
  out.innerHTML='<div class="sales-kpis"><div class="sales-kpi"><span class="muted">Delivered ஆர்டர்கள்</span><b>'+delivered.length+'</b></div><div class="sales-kpi"><span class="muted">மொத்த கொள்முதல் செலவு</span><b>'+money(cost)+'</b></div><div class="sales-kpi"><span class="muted">ஆன்லைன் விற்பனை</span><b>'+money(sales)+'</b></div><div class="sales-kpi"><span class="muted">மதிப்பிடப்பட்ட லாபம்</span><b style="color:'+(profit>=0?'#176b45':'#b42318')+'">'+money(profit)+'</b></div><div class="sales-kpi"><span class="muted">விற்ற அளவு</span><b>'+qtyTotal+'</b></div></div>'+
- (unknown?'<p class="error" style="margin-top:10px">கவனம்: '+unknown+' பொருள் வரிசைகளுக்கு Purchase Price இல்லை அல்லது பொருள் பெயர் பொருந்தவில்லை. அதனால் லாபம் முழுமையான கணக்கு அல்ல.</p>':'')+
+ (delivered.length&&itemsSeen===0?'<p class="error" style="margin-top:10px">இந்த ஆர்டர்களின் பொருள் விவரங்கள் Report-க்கு வரவில்லை. ஆர்டர் Items தரவைச் சரிபார்க்க வேண்டும்.</p>':'')+
+ (unknown?'<p class="error" style="margin-top:10px">கவனம்: '+unknown+' பொருள் வரிசைகளுக்கு Purchase Price இல்லை அல்லது பொருளுடன் பொருத்த முடியவில்லை. அந்த வரிசைகளின் லாபம் துல்லியமல்ல.</p>':'')+
  '<h3 style="margin:16px 0 6px">பொருள் வாரியான கணக்கு</h3>'+
  (productRows?'<table class="sales-table"><thead><tr><th>பொருள்</th><th>Qty</th><th>வாங்கிய விலை</th><th>விற்ற விலை</th><th>லாபம்</th></tr></thead><tbody>'+productRows+'</tbody></table>':'<p class="muted">இந்த தேதிகளில் Delivered ஆன்லைன் ஆர்டர்கள் இல்லை.</p>');
 }
