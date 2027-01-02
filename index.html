@@ -91,7 +91,7 @@ async function order(){
   const data=Array.isArray(body)?body[0]:body;
   if(!data?.success||!data?.order_id)throw new Error("ஆர்டர் உறுதிப்படுத்தப்படவில்லை. Supabase பதிலைச் சரிபார்க்கவும்.");
   result.textContent="ஆர்டர் வெற்றிகரமாகப் பதிவு செய்யப்பட்டது. Order ID: "+data.order_id+" · மொத்தம் "+rupee(Number(data.total_amount))+" · நிலை: "+data.status;
-  result.innerHTML+="<br><br><a href='./my-orders.html?phone='+encodeURIComponent(phone)+' style='display:inline-block;background:#2457a6;color:white;padding:11px 15px;border-radius:9px;text-decoration:none;font-weight:800'>📦 My Orders / எனது ஆர்டர்கள் பார்க்க</a>";
+  result.innerHTML+=`<br><br><a href="./my-orders.html?phone=${encodeURIComponent(phone)}" style="display:inline-block;background:#2457a6;color:white;padding:11px 15px;border-radius:9px;text-decoration:none;font-weight:800">📦 My Orders / எனது ஆர்டர்கள் பார்க்க</a>`;
   if(payment==="UPI"){
    if(shopPayment.upi_enabled&&shopPayment.upi_id){
     const params=new URLSearchParams({pa:shopPayment.upi_id,pn:shopPayment.payee_name,am:Number(data.total_amount).toFixed(2),cu:"INR",tn:"Hashwin order "+data.order_id});
