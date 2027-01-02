@@ -1,7 +1,6 @@
 -- Hashwin Super Market: admin-only deletion for online orders
--- Matches the existing admin.html RPC call:
--- adminClient.rpc('admin_delete_online_order', { p_order_id: id })
--- Run this once in Supabase Dashboard > SQL Editor.
+-- Compatible with the existing staff_profiles admin model.
+-- Run once in Supabase Dashboard > SQL Editor.
 
 create or replace function public.admin_delete_online_order(p_order_id uuid)
 returns boolean
@@ -12,7 +11,13 @@ as $$
 declare
   v_deleted integer;
 begin
-  if auth.uid() is null or not coalesce(public.is_admin(), false) then
+  -- Match the existing Admin authorization model; do not depend on is_admin().
+  if auth.uid() is null or not exists (
+    select 1
+    from public.staff_profiles
+    where user_id = auth.uid()
+      and role = 'admin'
+  ) then
     raise exception 'இந்தச் செயலை கடை Admin மட்டுமே செய்ய முடியும்'
       using errcode = '42501';
   end if;
@@ -21,11 +26,19 @@ begin
     raise exception 'சரியான Order ID வழங்கப்படவில்லை';
   end if;
 
+  -- Preserve the existing rule: only Delivered or Cancelled orders can be deleted.
   delete from public.online_orders
-  where id = p_order_id;
+  where id = p_order_id
+    and status in ('Delivered', 'Cancelled');
 
   get diagnostics v_deleted = row_count;
-  return v_deleted = 1;
+
+  if v_deleted = 0 then
+    raise exception 'இந்த ஆர்டர் Delivered அல்லது Cancelled நிலையில் இல்லை; அல்லது ஏற்கனவே நீக்கப்பட்டுள்ளது.';
+  end if;
+
+  -- online_order_items.order_id has ON DELETE CASCADE in the existing schema.
+  return true;
 end;
 $$;
 
