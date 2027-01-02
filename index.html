@@ -345,7 +345,7 @@ async function order(){
  let deliveryFee=subtotal>=1000?0:10;
  try{const batchRes=await fetch(SUPABASE_URL+"/rest/v1/rpc/get_customer_delivery_batch_summary",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({p_phone:phone})});if(batchRes.ok){const batch=await batchRes.json();const prior=Number(batch.existing_subtotal)||0,priorCount=Number(batch.existing_order_count)||0;deliveryFee=(priorCount===0&&prior+subtotal<1000)?10:0;}}catch(e){console.log("Delivery batch preview unavailable; server will apply delivery rules",e)}
  const payableTotal=subtotal+deliveryFee;
- const p_items=Object.entries(cart).map(([i,quantity])=>({name:items[Number(i)][0],unit_price:items[Number(i)][2],mrp:Number(items[Number(i)][7])||0,unit:String(items[Number(i)][3]||"").replace(/^\\//,""),quantity}));
+ const p_items=Object.entries(cart).map(([i,quantity])=>({name:items[Number(i)][0],unit_price:items[Number(i)][2],mrp:Number(items[Number(i)][7])||0,unit:String(items[Number(i)][3]||"").replace("/",""),quantity}));
  button.disabled=true;button.textContent="Placing your order…";result.textContent="Please wait.";
  try{
   const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/place_online_order",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({p_customer_name:name,p_phone:phone,p_delivery_address:address,p_payment_method:payment,p_items})});
