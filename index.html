@@ -272,7 +272,7 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #d5dfd8;border-ra
 <main><div id="customerStickyArea"><section class="hero"><div class="hero-copy"><h2>Welcome! Shop from Home</h2><div class="hero-animation" aria-hidden="true"><span class="hero-spark spark-one">✦</span><span class="hero-spark spark-two">✧</span><span class="hero-product chocolate-pack product-one"><span>Dairy<br>Milk</span></span><span class="hero-product cola-can product-two"><span>COLA</span></span><span class="hero-product biscuit-pack product-three"><span>PISTA<br>🍪</span></span><span class="hero-bag">🛍️</span><span class="hero-fun-text">Happy Shopping!</span></div></div></section>
 <section id="offerFilters" class="offer-filters" aria-label="Discount Offers"><div class="customer-shortcuts-box"><button type="button" class="offer-chip active" onclick="setOffer(null)">All Products</button><a class="offer-nav-link profile-link" href="./my-profile.html">My Profile 👤</a><a class="offer-nav-link orders-link" href="./my-orders.html">My Orders 📦</a></div><button type="button" class="offer-chip discount-chip" onclick="setOffer(0)">0–20% OFF</button><button type="button" class="offer-chip discount-chip" onclick="setOffer(20)">20–30% OFF</button><button type="button" class="offer-chip discount-chip" onclick="setOffer(30)">30–40% OFF</button><button type="button" class="offer-chip discount-chip" onclick="setOffer(40)">40–50% OFF</button><button type="button" class="offer-chip discount-chip" onclick="setOffer(50)">50%+ OFF</button></section>
 <p><input id="search" placeholder="Search products" oninput="render()"></p></div><section id="products" class="grid"></section>
-<section id="cart" class="panel"><h3>Your Cart</h3><button type="button" class="secondary" style="background:#b42318;color:white;margin-bottom:10px" onclick="clearCart()">🗑️ Clear Cart</button><div id="rows"></div><div id="cartPolicy" class="cart-policy">Minimum order value is ₹300. Add products worth ₹300 or more.</div><div class="cart-delivery"><span>Subtotal</span><b id="cartSubtotal">₹0.00</b></div><div class="cart-delivery"><span>Delivery Fee</span><b id="deliveryCharge">₹0.00</b></div><div class="total" id="total">Total: ₹0</div><button class="primary" onclick="checkout()">Continue</button></section>
+<section id="cart" class="panel"><div class="cart-page-heading"><h3>Your Cart · Order Summary</h3><button type="button" class="secondary back-shopping" onclick="closeCartPage()">← Back to Shopping</button></div><button type="button" class="secondary" style="background:#b42318;color:white;margin-bottom:10px" onclick="clearCart()">🗑️ Clear Cart</button><div id="rows"></div><div id="cartPolicy" class="cart-policy">Minimum order value is ₹300. Add products worth ₹300 or more.</div><div class="cart-delivery"><span>Subtotal</span><b id="cartSubtotal">₹0.00</b></div><div class="cart-delivery"><span>Delivery Fee</span><b id="deliveryCharge">₹0.00</b></div><div class="total" id="total">Total: ₹0</div><button class="primary" onclick="checkout()">Continue</button></section>
 <section id="checkout" class="panel"><h3>Customer Details</h3><div id="customerDetailsFields" class="formgrid"><input id="customer" placeholder="Customer Name"><input id="phone" placeholder="Mobile Number" inputmode="tel"><textarea id="address" class="wide" rows="3" placeholder="Full Delivery Address"></textarea></div><p id="savedProfileNotice" class="note" style="display:none">Using your saved delivery details. To view or edit them, open My Profile.</p><select id="payment" class="wide"><option>Cash on Delivery</option><option>UPI</option></select>
 <p class="note" id="upiNote">Loading UPI payment details…</p>
 <button class="primary" id="placeOrderBtn" onclick="order()">Place Order</button><p id="result" class="note" role="status" aria-live="polite"></p></section></main>
@@ -327,7 +327,16 @@ function add(i){cart[i]=(cart[i]||0)+1;update()}function change(i,d){cart[i]=(ca
 function removeCartItem(i){if(!Object.prototype.hasOwnProperty.call(cart,i))return;delete cart[i];update();}
 function update(){render();let n=Object.values(cart).reduce((a,b)=>a+b,0);document.getElementById("count").textContent=n;let subtotal=0;document.getElementById("rows").innerHTML=Object.entries(cart).map(([i,q])=>{let p=items[i];subtotal+=p[2]*q;return `<div class="row"><div style="min-width:0;flex:1"><b>${p[0]}</b><div class="muted">${rupee(p[2])} × ${q} = ${rupee(p[2]*q)}</div></div><div class="qty" style="display:flex;align-items:center;gap:6px"><button aria-label="Decrease quantity" onclick="change(${i},-1)">−</button><b>${q}</b><button aria-label="Increase quantity" onclick="change(${i},1)">+</button><button aria-label="Remove item" title="Remove item" style="background:#ffeded;color:#b42318;padding:7px 9px" onclick="removeCartItem(${i})">🗑️</button></div></div>`}).join("")||"Your cart is empty";const fee=subtotal>=1000?0:subtotal>=300?10:0;const payable=subtotal+fee;document.getElementById("cartSubtotal").textContent=rupee(subtotal);document.getElementById("deliveryCharge").textContent=fee===0&&subtotal>=1000?"FREE":rupee(fee);const policy=document.getElementById("cartPolicy");if(subtotal<300){policy.className="cart-policy bad";policy.textContent="Minimum order is ₹300. Add another  "+rupee(300-subtotal)+"  worth of products to place your order."}else if(subtotal<1000){policy.className="cart-policy";policy.textContent="Order is available! ₹10 Delivery Fee. Add another "+rupee(1000-subtotal)+"  to get free delivery."}else{policy.className="cart-policy good";policy.textContent="🎉 ₹1,000 order value reached! You get FREE delivery."}document.getElementById("total").textContent="Amount Payable: "+rupee(payable);document.getElementById("headerTotal").textContent=rupee(payable);const mobileTotal=document.getElementById("mobileTotal");if(mobileTotal)mobileTotal.textContent=rupee(payable)}
 function clearCart(){if(!Object.keys(cart).length){alert("Your cart is already empty.");return}if(!confirm("Remove all items from your cart?"))return;cart={};update();document.getElementById("checkout").classList.remove("show");}
-function toggleCart(){document.getElementById("cart").classList.toggle("show");update()}
+function toggleCart(){
+ const hasItems=Object.keys(cart).length>0;
+ if(!hasItems){alert("Please add products to your cart first.");return;}
+ document.body.classList.add("checkout-mode");
+ document.getElementById("cart").classList.add("show");
+ document.getElementById("checkout").classList.add("show");
+ update();
+ window.scrollTo({top:0,behavior:"instant"});
+}
+function closeCartPage(){document.body.classList.remove("checkout-mode");document.getElementById("cart").classList.remove("show");document.getElementById("checkout").classList.remove("show");window.scrollTo({top:0,behavior:"instant"});}
 function checkout(){const subtotal=Object.entries(cart).reduce((sum,[i,q])=>sum+items[Number(i)][2]*q,0);if(!Object.keys(cart).length){alert("Please add products to your cart first.");return}if(subtotal<300){alert("Minimum order is ₹300. Add another  "+rupee(300-subtotal)+"  worth of products to get free delivery.");document.getElementById("cart").classList.add("show");return}document.getElementById("checkout").classList.add("show");document.getElementById("checkout").scrollIntoView({behavior:"smooth"})}
 async function order(){
  const saved=getCustomerProfile();const name=(saved?.name||document.getElementById("customer").value).trim(),phone=(saved?.phone||document.getElementById("phone").value).trim(),address=(saved?.address||document.getElementById("address").value).trim(),payment=document.getElementById("payment").value;
@@ -456,3 +465,49 @@ body>header .brand,body>header .sub,body>header #shopContactsDisplay,body>header
 #customerStickySpacer{display:block!important;width:100%!important}
 @media(max-width:600px){#customerStickyArea{width:calc(100% - 20px)!important;max-width:none!important;background:#f3f6f4!important;padding-bottom:7px!important}}
 </style>
+
+
+<style>
+/* Responsive desktop/tablet shopping header and pinned customer controls */
+@media(min-width:601px){
+ body>header{padding:12px 18px!important;min-height:0!important}
+ body>header .head{max-width:1180px!important;min-height:0!important;grid-template-columns:72px minmax(0,1fr) 94px!important;grid-template-rows:auto auto!important;gap:8px 14px!important;align-items:center!important}
+ body>header .sami-brand{width:64px!important;height:68px!important;object-fit:contain!important;grid-column:1!important;grid-row:1!important}
+ body>header .store-center-block{grid-column:2!important;grid-row:1!important;min-height:0!important;width:100%!important;align-items:center!important;text-align:center!important}
+ body>header .store-center-block .brand{font-size:clamp(28px,3vw,42px)!important;line-height:1.08!important}
+ body>header .store-center-block .sub{font-size:13px!important;margin-top:4px!important}
+ body>header .store-center-block #shopContactsDisplay{max-width:260px!important;font-size:11px!important;margin:3px auto 0!important}
+ body>header .store-center-block .ikh-brand{width:58px!important;height:40px!important;margin:2px auto 0!important}
+ body>header .left-stack{grid-column:1!important;grid-row:2!important;display:flex!important;flex-direction:row!important;gap:6px!important;width:100%!important;align-items:center!important}
+ body>header .left-stack>*{flex:1 1 0!important;min-width:0!important}
+ body>header .admin-under-sami,body>header .left-stack #languageSelect{font-size:12px!important;padding:8px 5px!important}
+ body>header .head-actions{grid-column:2!important;grid-row:2!important;min-height:36px!important}
+ body>header>.head>.header-cart{grid-column:3!important;grid-row:2!important;width:94px!important;max-width:94px!important;height:38px!important;min-height:38px!important;justify-self:end!important}
+ #customerStickyArea{top:var(--customer-header-height,150px)!important;left:50%!important;transform:translateX(-50%)!important;width:calc(100% - 48px)!important;max-width:1180px!important;padding:0 0 10px!important;background:#f4f7f5!important}
+ #customerStickyArea .hero{min-height:96px!important;padding:14px 20px!important}
+ #customerStickyArea .hero-copy h2{font-size:clamp(20px,2vw,28px)!important}
+ #customerStickyArea .hero-animation{height:42px!important}
+ #offerFilters{gap:8px!important}
+ #offerFilters .customer-shortcuts-box{gap:6px!important}
+ #offerFilters .customer-shortcuts-box .offer-chip,#offerFilters .customer-shortcuts-box .offer-nav-link,#offerFilters>.discount-chip{font-size:12px!important;padding:8px 12px!important;min-height:36px!important}
+ #customerStickyArea #search{font-size:16px!important;padding:12px 14px!important;margin:7px 0!important}
+}
+@media(min-width:601px) and (max-width:900px){
+ #customerStickyArea{width:calc(100% - 28px)!important}
+ #offerFilters{gap:5px!important}
+ #offerFilters .customer-shortcuts-box .offer-chip,#offerFilters .customer-shortcuts-box .offer-nav-link,#offerFilters>.discount-chip{font-size:10px!important;padding:7px 8px!important}
+}
+#customerStickySpacer{display:block!important;width:100%!important;flex:0 0 auto!important}
+.cart-page-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.cart-page-heading h3{margin:0}
+.back-shopping{background:#e8f1ff;color:#174b91;padding:9px 12px}
+body.checkout-mode main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+body.checkout-mode #customerStickyArea,body.checkout-mode #customerStickySpacer,body.checkout-mode #products{display:none!important}
+body.checkout-mode #cart,body.checkout-mode #checkout{display:block!important;margin:0!important;min-width:0}
+body.checkout-mode #cart{grid-column:1}
+body.checkout-mode #checkout{grid-column:2}
+@media(max-width:800px){
+ body.checkout-mode main{display:flex!important;flex-direction:column!important;gap:12px!important}
+ body.checkout-mode #cart,body.checkout-mode #checkout{width:100%!important}
+}
+
