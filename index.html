@@ -56,7 +56,7 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #d5dfd8;border-ra
 
 
 </style></head><body>
-<header><div class="head"><div class="brand-wrap"><img src="./sami-brand.svg" class="sami-brand" alt="சாமி படம்"><div><div class="brand">Hashwin Super Market</div><div class="sub">Online Shopping · Manali Newtown, Chennai</div></div><div class="right-brand"><img src="./ikh-brand.svg" class="ikh-brand" alt="IKH logo"></div></div><div class="head-actions"><a href="./admin.html">Admin</a><button id="installApp" class="cartbtn" style="display:none" onclick="installIKH()">IKH App ⬇</button><button class="cartbtn" onclick="toggleCart()">Cart 🛍️ <span id="count">0</span></button></div><div class="header-total"><small>மொத்த தொகை</small><strong id="headerTotal">₹0.00</strong></div></div></header>
+<header><div class="head"><div class="brand-wrap"><img src="./sami-brand.svg" class="sami-brand" alt="சாமி படம்"><div><div class="brand">Hashwin Super Market</div><div class="sub">Online Shopping · Manali Newtown, Chennai</div></div><div class="right-brand"><img src="./ikh-brand.svg" class="ikh-brand" alt="IKH logo"></div></div><div class="head-actions"><a href="./admin.html">Admin</a><a href="./my-orders.html" style="background:#fff7dc;color:#805500">My Orders 📦</a><button id="installApp" class="cartbtn" style="display:none" onclick="installIKH()">IKH App ⬇</button><button class="cartbtn" onclick="toggleCart()">Cart 🛍️ <span id="count">0</span></button></div><div class="header-total"><small>மொத்த தொகை</small><strong id="headerTotal">₹0.00</strong></div></div></header>
 <main><section class="hero"><h2>வணக்கம்! வீட்டிலிருந்தே ஆர்டர் செய்யுங்கள்</h2><div>பொருட்களைத் தேர்வு செய்து Cart-ல் சேர்க்கலாம்.</div></section>
 <p><input id="search" placeholder="பொருளைத் தேடுங்கள் / Search" oninput="render()"></p><section id="products" class="grid"></section>
 <section id="cart" class="panel"><h3>உங்கள் Cart</h3><button type="button" class="secondary" style="background:#b42318;color:white;margin-bottom:10px" onclick="clearCart()">🗑️ Cart முழுவதும் காலி செய்</button><div id="rows"></div><div class="total" id="total">மொத்தம்: ₹0</div><button class="primary" onclick="checkout()">தொடர்ந்து செல்லுங்கள்</button></section>
@@ -91,7 +91,7 @@ async function order(){
   const data=Array.isArray(body)?body[0]:body;
   if(!data?.success||!data?.order_id)throw new Error("ஆர்டர் உறுதிப்படுத்தப்படவில்லை. Supabase பதிலைச் சரிபார்க்கவும்.");
   result.textContent="ஆர்டர் வெற்றிகரமாகப் பதிவு செய்யப்பட்டது. Order ID: "+data.order_id+" · மொத்தம் "+rupee(Number(data.total_amount))+" · நிலை: "+data.status;
-  result.innerHTML+="<br><br><a href='./my-order.html' style='display:inline-block;background:#2457a6;color:white;padding:11px 15px;border-radius:9px;text-decoration:none;font-weight:800'>எனது ஆர்டர் / பில் பார்க்க</a>";
+  result.innerHTML+="<br><br><a href='./my-orders.html?phone='+encodeURIComponent(phone)+' style='display:inline-block;background:#2457a6;color:white;padding:11px 15px;border-radius:9px;text-decoration:none;font-weight:800'>📦 My Orders / எனது ஆர்டர்கள் பார்க்க</a>";
   if(payment==="UPI"){
    if(shopPayment.upi_enabled&&shopPayment.upi_id){
     const params=new URLSearchParams({pa:shopPayment.upi_id,pn:shopPayment.payee_name,am:Number(data.total_amount).toFixed(2),cu:"INR",tn:"Hashwin order "+data.order_id});
